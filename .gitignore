@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+
+# Server runtime data
+server/.voice_cache/
+server/voices/*
+!server/voices/README.md
+*.wav
+
+# Personal launcher settings
+local.env
+
+# OS / tooling
+.DS_Store
+.kirby/

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pocket Read Aloud</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .play-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .play-actions #playSelection {
+            flex: 1;
+        }
+        #stopReading {
+            flex: 0 0 auto;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="header">
+        <img src="images/icon128.png" alt="Pocket Read Aloud logo">
+        <h1>Pocket Read Aloud</h1>
+    </div>
+
+    <!-- Primary action: read the current selection (or clipboard, in Google Docs) -->
+    <div class="play-bar">
+        <div class="play-actions">
+            <button id="playSelection">▶ Play Selected Text</button>
+            <button id="stopReading" title="Stop reading (Ctrl+Shift+S also toggles)">■ Stop</button>
+        </div>
+        <p class="play-status" id="playStatus"></p>
+    </div>
+
+    <!-- Tab navigation -->
+    <div class="tab-navigation">
+        <button class="tab-button active" data-tab="server-tab">Server</button>
+        <button class="tab-button" data-tab="playlist-tab">Create Playlist</button>
+        <button class="tab-button" data-tab="dictionary-tab">Dictionary</button>
+    </div>
+    
+    <!-- Server tab content -->
+    <div class="tab-content active" id="server-tab">
+        <div class="content">
+            <div class="connection-mode-container">
+                <label>Connection Mode:</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="connectionMode" value="direct" id="modeDirect" checked>
+                        Direct (local)
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="connectionMode" value="relay" id="modeRelay">
+                        Relay (advanced)
+                    </label>
+                </div>
+            </div>
+
+            <div class="relay-url-container" id="relayUrlContainer" style="display: none;">
+                <label for="relayUrl">Relay URL:</label>
+                <input type="text" id="relayUrl" placeholder="https://your-relay.example.com">
+            </div>
+
+            <div class="server-ip-container" id="serverIpContainer">
+                <div class="server-ip-input">
+                    <label for="serverIp">Server address (port 8020):</label>
+                    <input type="text" id="serverIp" placeholder="localhost" value="localhost">
+                </div>
+            </div>
+
+            <div class="save-connection-container">
+                <button id="saveServerIp">Save</button>
+            </div>
+            
+            <div class="button-row">
+                <button id="refreshList">Refresh List</button>
+            </div>
+
+            <select id="voiceList">
+                <option value="">-- Select a Voice or Set --</option>
+            </select>
+        </div>
+
+        <div class="current-voice">
+            <h2>Current Voice/Set:</h2>
+            <p id="currentVoice">Loading...</p>
+        </div>
+    </div>
+    
+    <!-- Create Playlist tab content -->
+    <div class="tab-content" id="playlist-tab">
+        <div class="content">
+            <label for="playlistName">Playlist Name:</label>
+            <input type="text" id="playlistName" placeholder="Enter playlist name">
+            
+            <button id="refreshVoices">Refresh Voices</button>
+            
+            <div class="voice-list-container">
+                <div id="voiceCheckboxes" class="voice-checkboxes">
+                    <!-- Voice checkboxes will be added here via JavaScript -->
+                </div>
+            </div>
+            
+            <button id="savePlaylist">Save Playlist</button>
+        </div>
+    </div>
+    
+    <!-- Dictionary tab content -->
+    <div class="tab-content" id="dictionary-tab">
+        <div class="content">
+            <div class="dictionary-form">
+                <div class="dictionary-inputs">
+                    <div class="form-group">
+                        <label for="dictionaryWord">Word:</label>
+                        <input type="text" id="dictionaryWord" placeholder="Word to correct">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dictionaryPronunciation">Pronunciation:</label>
+                        <input type="text" id="dictionaryPronunciation" placeholder="Phonetic pronunciation">
+                    </div>
+                </div>
+                
+                <button id="addToDictionary">Add</button>
+            </div>
+            
+            <div class="dictionary-list-container">
+                <h3>Dictionary Entries</h3>
+                <div id="dictionaryEntries" class="dictionary-entries">
+                    <!-- Dictionary entries will be added here via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme toggle button -->
+    <div class="theme-toggle">
+        <button id="toggleTheme">◐ Toggle Theme</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

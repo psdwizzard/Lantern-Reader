@@ -1,0 +1,5 @@
+pocket-tts==4.0.1
+fastapi
+uvicorn
+soundfile
+num2words
