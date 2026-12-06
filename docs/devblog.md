@@ -1,5 +1,14 @@
 # Dev blog
 
+## 2026-12-07 (later): transparent icon, private playlists
+
+**What changed:** The icon background is knocked out (transparent), and the logo is cropped tight so it fills
+16/32/48/128 and `docs/logo.png`. The extension now also loads an optional, gitignored
+`extension/voiceSets.local.json` on top of `voiceSets.json`, so personal playlists stay off GitHub.
+**State:** Server and extension are working in daily use from this folder.
+**Open / TODO:** optional background pre-encoding of all voices at startup (first use of a voice
+costs ~2 s); README screenshot; test run.bat on Windows.
+
 ## 2026-12-07 — From XTTS Read Aloud to Pocket Read Aloud
 
 **Bake-off.** XTTS was slow to first audio, so we benchmarked four small voice-cloning TTS

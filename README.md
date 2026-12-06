@@ -17,7 +17,9 @@ subscription is needed.
   next ones are still being generated.
 - **Your voices.** Drop a short `.wav` clip in a folder and it becomes a voice.
 - **Stop anytime.** A Stop button in the popup, or press `Ctrl+Shift+S` again.
-- **Voice sets.** Group voices into a playlist and each read picks one at random.
+- **Voice sets.** Group voices into a playlist and each read picks one at random. Sets can be
+  made in the extension, or kept in a private `extension/voiceSets.local.json` (same format as
+  `voiceSets.json`, never committed).
 - **Dictionary.** Teach it how to pronounce names and jargon.
 - **Google Docs support.** Copy text in a Doc and choose *Pocket Read Aloud (copied text)*.
 - **Reads numbers like a person.** "1,500", "3:45 pm", "2026" and "5 GB" are spelled out

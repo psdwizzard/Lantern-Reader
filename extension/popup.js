@@ -1,6 +1,11 @@
 function fetchVoiceSets(callback) {
-    fetch(chrome.runtime.getURL('voiceSets.json'))
-        .then(response => response.json())
+    // voiceSets.json ships with the extension; voiceSets.local.json is an optional,
+    // personal file (gitignored) whose sets are added on top.
+    Promise.all(['voiceSets.json', 'voiceSets.local.json'].map(file =>
+        fetch(chrome.runtime.getURL(file))
+            .then(response => (response.ok ? response.json() : []))
+            .catch(() => [])))
+        .then(lists => lists.flat())
         .then(predefinedSets => {
             chrome.storage.local.get(['userSets'], function(result) {
                 const userSets = result.userSets || [];

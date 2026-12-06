@@ -14,3 +14,6 @@ local.env
 # OS / tooling
 .DS_Store
 .kirby/
+
+# Personal voice sets (playlists)
+extension/voiceSets.local.json
