@@ -124,8 +124,9 @@ Aloud**, or press `Ctrl+Shift+S`.
 
 - `.wav` files, 10–30 seconds, one speaker, no music or background noise.
 - The clip's tone and pacing carry over, so a calm, natural read gives the best results.
-- New files show up after **Refresh List**. The first sentence in a new voice takes 1–2 s
-  extra to encode the clip; after that it is cached.
+- New files show up after **Refresh List**. When the server starts, it prepares every voice in
+  the background (about 1 s per voice, once; it pauses whenever you're reading), so every voice
+  starts fast. Prepared voices are cached in `server/.voice_cache/` (roughly 11 MB each).
 - Keep your voices somewhere else? Create a file named `local.env` next to `run.sh` containing
   `VOICES_DIR=/path/to/clips` (Windows: `VOICES_DIR=C:\path\to\clips`). It is not committed,
   so your settings stay yours. Any setting in the table below works there.
@@ -143,6 +144,7 @@ Both launchers accept these environment variables:
 | `PORT` | `8020` | Server port (the extension's Direct mode expects 8020) |
 | `VOICES_DIR` | `server/voices` | Folder of reference clips |
 | `WARM_VOICE` | first voice | Voice pre-loaded at startup |
+| `PREPARE_VOICES` | `1` | Set to `0` to skip preparing all voices in the background |
 | `PYTHON` | `python3.12`, else `python3` | Interpreter used to create `.venv` (`run.sh` only) |
 
 ## Optional setups
@@ -173,8 +175,9 @@ server. Close it and try again.
 **No voices in the list** — check that `.wav` files are in `server/voices/` (or your
 `VOICES_DIR`), that the server is running, and click **Refresh List**.
 
-**The first sentence in a voice is slow** — expected the first time: the clip is encoded in
-1–2 s and cached in `server/.voice_cache/`, so later reads start right away.
+**The first sentence in a voice is slow**: this only happens before that voice has been prepared,
+for example right after you add a clip, while the background preparation is still running, or with
+`PREPARE_VOICES=0`. The clip is encoded in 1–2 s and cached in `server/.voice_cache/`, so later reads start right away.
 
 ## API
 

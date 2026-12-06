@@ -26,7 +26,7 @@ docs/                devblog.md, plan.md, progress.md
 ## Run
 - `./run.sh` (or `run.bat`): creates `.venv` (python3.12 preferred, needs 3.10+), installs deps
   when `requirements.txt` changes, warns if not logged in to HF, starts uvicorn from `server/`.
-- Env: `HOST` (127.0.0.1), `PORT` (8020), `VOICES_DIR` (server/voices), `WARM_VOICE`, `PYTHON`.
+- Env: `HOST` (127.0.0.1), `PORT` (8020), `VOICES_DIR` (server/voices), `WARM_VOICE`, `PREPARE_VOICES` (1), `PYTHON`.
 - Extension: `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
   Reload the extension after editing any file in it.
 - Checks: `for f in extension/*.js; do node --check $f; done`; JSON-parse `extension/manifest.json`.
@@ -43,7 +43,10 @@ docs/                devblog.md, plan.md, progress.md
 - **Server:** loads Pocket TTS once at import; one `threading.Lock` serializes generation
   (model not thread-safe; CPU bound anyway). Voice states: memory dict → 
   `server/.voice_cache/<name>-<mtime>.safetensors` → encode wav (truncate 30 s). Editing a wav
-  changes its mtime and re-encodes. Startup runs a tiny warm-up generation.
+  changes its mtime and re-encodes. Startup runs a tiny warm-up generation, then a daemon thread
+  (`prepare_all_voices`) encodes every uncached voice to disk only while idle (no request waiting
+  and 2 s since the last one), so reading always wins. Non-PCM WAVs (e.g. 32-bit float) are
+  converted to a temp 16-bit copy before encoding. Cache is ~11 MB per voice.
 - `normalize.py` runs on every request before generation: Pocket TTS reads digits literally.
 
 ## API contract (keep compatible with the old XTTS server)

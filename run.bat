@@ -7,6 +7,7 @@ rem   VOICES_DIR  folder of reference .wav clips (default: server\voices)
 rem   HOST        127.0.0.1 (this computer only) or 0.0.0.0 (reachable on your network). Default 127.0.0.1
 rem   PORT        default 8020
 rem   WARM_VOICE  voice to pre-load at startup (default: first voice alphabetically)
+rem   PREPARE_VOICES  1 (default) prepares every voice in the background; 0 turns it off
 setlocal
 cd /d "%~dp0"
 set "ROOT=%CD%"

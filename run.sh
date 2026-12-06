@@ -8,6 +8,7 @@
 #   HOST        127.0.0.1 (this computer only) or 0.0.0.0 (reachable on your network). Default 127.0.0.1
 #   PORT        default 8020
 #   WARM_VOICE  voice to pre-load at startup (default: first voice alphabetically)
+#   PREPARE_VOICES  1 (default) prepares every voice in the background; 0 turns it off
 # Put personal values in local.env next to this script (KEY=value lines, not committed).
 set -euo pipefail
 cd "$(dirname "$0")"

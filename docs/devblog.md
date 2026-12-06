@@ -6,8 +6,10 @@
 16/32/48/128 and `docs/logo.png`. The extension now also loads an optional, gitignored
 `extension/voiceSets.local.json` on top of `voiceSets.json`, so personal playlists stay off GitHub.
 **State:** Server and extension are working in daily use from this folder.
-**Open / TODO:** optional background pre-encoding of all voices at startup (first use of a voice
-costs ~2 s); README screenshot; test run.bat on Windows.
+**Then:** the server now prepares every voice in the background at startup (idle-only, so reads always win;
+92 voices took 81 s on the M5 Pro, ~11 MB each on disk). Reading during preparation stayed at 0.2–0.5 s.
+Non-PCM clips (the 32-bit float `seaman.wav`) are converted on the fly.
+**Open / TODO:** README screenshot; test run.bat on Windows.
 
 ## 2026-12-07 — From XTTS Read Aloud to Pocket Read Aloud
 

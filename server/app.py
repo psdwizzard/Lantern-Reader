@@ -9,7 +9,7 @@ Relay-mode aliases (same server behind a tunnel):
   GET  /api/tts/speakers
   POST /api/tts/synthesize  {text, voiceId, language} -> audio/wav
 
-Config (env vars, see run.sh): VOICES_DIR, HOST, PORT, WARM_VOICE.
+Config (env vars, see run.sh): VOICES_DIR, HOST, PORT, WARM_VOICE, PREPARE_VOICES.
 """
 import io
 import logging
@@ -55,6 +55,12 @@ log.info("Pocket TTS loaded in %.1fs (sample rate %d, cpu threads %d)",
 gen_lock = threading.Lock()
 _states: dict[str, object] = {}
 
+# Request activity, so background voice preparation always gives way to reading.
+_activity = threading.Condition()
+_waiting = 0                      # requests queued for or holding gen_lock
+_last_request = time.monotonic()  # when the last request finished
+IDLE_BEFORE_PREP_S = 2.0
+
 
 def list_voices() -> list[str]:
     if not VOICES_DIR.is_dir():
@@ -72,22 +78,44 @@ def voice_path(voice_id: str) -> Path:
     return p
 
 
+def cache_file(wav: Path) -> Path:
+    return CACHE_DIR / f"{wav.stem}-{int(wav.stat().st_mtime)}.safetensors"
+
+
+def encode_to_cache(wav: Path):
+    """Encode a reference clip and save it to the disk cache. Caller holds gen_lock."""
+    CACHE_DIR.mkdir(exist_ok=True)
+    # truncate=True caps long reference clips at 30 s (Pocket TTS resamples to 24 kHz itself).
+    try:
+        state = tts.get_state_for_audio_prompt(wav, truncate=True)
+    except Exception:
+        # Pocket TTS's loader only reads plain PCM WAVs. Convert anything else soundfile can read
+        # (32-bit float, 24-bit, ...) to a temporary 16-bit copy and retry.
+        import tempfile
+        audio, sr = sf.read(wav, dtype="float32", always_2d=True)
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            sf.write(tmp.name, audio.mean(axis=1), sr, subtype="PCM_16")
+        try:
+            state = tts.get_state_for_audio_prompt(Path(tmp.name), truncate=True)
+        finally:
+            os.unlink(tmp.name)
+    export_model_state(state, cache_file(wav))
+    return state
+
+
 def voice_state(voice_id: str):
     """Voice conditioning state: memory cache -> .safetensors disk cache -> encode the wav."""
     wav = voice_path(voice_id)
-    key = f"{wav.stem}-{int(wav.stat().st_mtime)}"
+    cached = cache_file(wav)
+    key = cached.stem
     if key in _states:
         return _states[key]
-    CACHE_DIR.mkdir(exist_ok=True)
-    cached = CACHE_DIR / f"{key}.safetensors"
     t = time.perf_counter()
     if cached.exists():
         state = tts.get_state_for_audio_prompt(cached)
         how = "loaded cached"
     else:
-        # truncate=True caps long reference clips at 30 s (Pocket TTS resamples to 24 kHz itself).
-        state = tts.get_state_for_audio_prompt(wav, truncate=True)
-        export_model_state(state, cached)
+        state = encode_to_cache(wav)
         how = "encoded"
     log.info("voice %s: %s in %.2fs", wav.stem, how, time.perf_counter() - t)
     _states[key] = state
@@ -96,13 +124,49 @@ def voice_state(voice_id: str):
 
 def synth_chunks(text: str, voice_id: str):
     """Yield float32 numpy chunks for text in the given voice."""
+    global _waiting, _last_request
     spoken = normalize(text)
     if not spoken:
         return
-    with gen_lock:
-        state = voice_state(voice_id)
-        for a in tts.generate_audio_stream(state, spoken, copy_state=True):
-            yield a.detach().float().cpu().numpy().reshape(-1)
+    with _activity:
+        _waiting += 1
+    try:
+        with gen_lock:
+            state = voice_state(voice_id)
+            for a in tts.generate_audio_stream(state, spoken, copy_state=True):
+                yield a.detach().float().cpu().numpy().reshape(-1)
+    finally:
+        with _activity:
+            _waiting -= 1
+            _last_request = time.monotonic()
+            _activity.notify_all()
+
+
+def prepare_all_voices():
+    """Background thread: encode every voice that isn't in the disk cache yet, one at a time,
+    only while nobody is reading. A request arriving mid-encode waits at most ~2 s once."""
+    todo = [VOICES_DIR / f"{v}.wav" for v in list_voices()]
+    todo = [w for w in todo if not cache_file(w).exists()]
+    if not todo:
+        log.info("All %d voices already prepared.", len(list_voices()))
+        return
+    log.info("Preparing %d voice%s in the background (pauses whenever you're reading)...", len(todo), "" if len(todo) == 1 else "s")
+    t0, done, failed = time.perf_counter(), 0, 0
+    for wav in todo:
+        with _activity:  # wait for a quiet moment
+            while _waiting or time.monotonic() - _last_request < IDLE_BEFORE_PREP_S:
+                _activity.wait(timeout=IDLE_BEFORE_PREP_S)
+        with gen_lock:
+            if cache_file(wav).exists():  # a request got to it first
+                continue
+            try:
+                encode_to_cache(wav)  # disk only; not kept in memory until used
+                done += 1
+            except Exception as e:  # a bad clip shouldn't stop the rest
+                failed += 1
+                log.warning("Could not prepare voice %s: %s", wav.stem, e)
+    log.info("Voice preparation finished: %d prepared, %d failed, in %.0fs.",
+             done, failed, time.perf_counter() - t0)
 
 
 def synth_wav(text: str, voice_id: str) -> bytes:
@@ -191,7 +255,8 @@ def relay_synthesize(req: RelayRequest):
 @app.get("/health")
 def health():
     return {"ok": True, "model": "kyutai/pocket-tts", "voices": len(list_voices()),
-            "voices_dir": str(VOICES_DIR), "cached_voices": len(_states)}
+            "voices_dir": str(VOICES_DIR), "cached_voices": len(_states),
+            "prepared_voices": sum(cache_file(VOICES_DIR / f"{v}.wav").exists() for v in list_voices())}
 
 
 @app.on_event("startup")
@@ -207,3 +272,5 @@ def warm_up():
         log.info("Warm-up done with voice %s. %d voices available from %s", warm, len(voices), VOICES_DIR)
     except Exception as e:  # don't block startup on a bad clip
         log.warning("Warm-up failed for %s: %s", warm, e)
+    if os.environ.get("PREPARE_VOICES", "1") != "0":
+        threading.Thread(target=prepare_all_voices, name="prepare-voices", daemon=True).start()
