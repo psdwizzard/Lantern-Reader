@@ -77,8 +77,8 @@ Bake-off scripts and results live in the old repo (`XTTS-Read-Aloud/bakeoff/`), 
 
 ## Current state (2026-12-07)
 - Project created from XTTS Read Aloud: rebrand, teal/mint palette, Direct/localhost default,
-  bundled server and cross-platform launchers. Not yet a git repo.
+  bundled server and cross-platform launchers. Server prepares all voices in the background at startup.
 - Icons done (option A1, speech bubble). Source options + Kenneth's pick live in the private `.kirby/` folder (gitignored); the Kirby feedback record is pending because the service was offline 2026-12-07.
-- Personal launcher settings go in gitignored `local.env` (Kenneth's points VOICES_DIR at his XTTS speakers folder).
+- Personal launcher settings go in gitignored `local.env`. Kenneth's points VOICES_DIR at `~/Developer/Pocket-Voices`, a PRIVATE repo (psdwizzard/Pocket-Voices) holding his 92 clips + `voiceSets.local.json`. Voices must never go in this public repo.
 - Published at github.com/psdwizzard/Pocket-Read-Aloud (personal GitHub account psdwizzard; commit with the personal identity, not the work one).
 - Next: README screenshot, test run.bat on Windows, maybe Chrome Web Store. See `docs/plan.md`.

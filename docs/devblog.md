@@ -1,5 +1,19 @@
 # Dev blog
 
+## 2026-12-07 (evening): private voice library
+
+**What changed:** The 92 active reference clips and the personal playlists now live in a separate
+PRIVATE repo, `psdwizzard/Pocket-Voices` (cloned at `~/Developer/Pocket-Voices`; copied with `cp -p`
+so file mtimes, and therefore the `.safetensors` cache keys, still match). Kenneth's gitignored
+`local.env` now points `VOICES_DIR` there instead of the old XTTS speakers folder. `/health`
+documents `prepared_voices` in the README.
+**State:** All 92/92 voices prepared from the new folder. Pocket-Read-Aloud, Pocket-Voices and the
+retired XTTS-Read-Aloud README are all pushed.
+**Where we left off:** Nothing in flight. Restart the server once to pick up the new `VOICES_DIR`.
+**Open / TODO:** README screenshot; test run.bat on Windows; Kirby icon feedback still pending import
+(service offline). The old XTTS-Read-Aloud folder still holds uncommitted prototype code and a 9 GB
+`bakeoff/` (envs + HF cache) that can be deleted once nothing else is needed from it.
+
 ## 2026-12-07 (later): transparent icon, private playlists
 
 **What changed:** The icon background is knocked out (transparent), and the logo is cropped tight so it fills

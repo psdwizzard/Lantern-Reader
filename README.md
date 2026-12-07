@@ -193,7 +193,7 @@ The server listens on `http://localhost:8020`. Voice IDs are file names without 
 | `GET /tts_stream` | `?text=&speaker_wav=&language=` | streamed `audio/wav` |
 | `GET /api/tts/speakers` | | same as `/speakers` (relay mode) |
 | `POST /api/tts/synthesize` | `{text, voiceId, language}` | `audio/wav` (relay mode) |
-| `GET /health` | | `{ok, model, voices, voices_dir, cached_voices}` |
+| `GET /health` | | `{ok, model, voices, voices_dir, cached_voices, prepared_voices}` |
 
 ```bash
 curl -X POST http://localhost:8020/tts_to_audio/ \
