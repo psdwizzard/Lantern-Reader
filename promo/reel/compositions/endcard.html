@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #ec-flood { position: absolute; inset: 0; background: #0D1117; clip-path: circle(0px at 1792px 104px); }
+    #ec-lock { position: absolute; left: 0; top: 330px; width: 1920px; display: flex; align-items: center; justify-content: center; gap: 44px; }
+    #ec-logo { width: 170px; height: 170px; }
+    #ec-word { font: 700 88px "Poppins", sans-serif; letter-spacing: -2px; color: #E8F5F1; clip-path: inset(0 100% 0 0); white-space: nowrap; }
+    #ec-word span { color: #5FD4B0; }
+    #ec-tag { position: absolute; left: 0; top: 580px; width: 1920px; text-align: center; font: 500 44px "Inter", sans-serif; color: #E8F5F1; }
+    #ec-url { position: absolute; left: 0; top: 680px; width: 1920px; text-align: center; font: 600 34px "Inter", sans-serif; color: #5FD4B0; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <div id="ec-flood"></div>
+    <div id="ec-lock"><img id="ec-logo" src="assets/logo.png" alt="Pocket Read Aloud logo"><div id="ec-word">Pocket <span>Read Aloud</span></div></div>
+    <div id="ec-tag">All local · Runs on your CPU</div>
+    <div id="ec-url">github.com/psdwizzard/Pocket-Read-Aloud</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#ec-flood", { clipPath: "circle(2300px at 1792px 104px)", duration: 0.5, ease: "power2.inOut" }, 0);
+      // the logo is carried from the toolbar icon to the lockup
+      tl.fromTo("#ec-logo", { x: 860, y: -270, scale: 0.26, opacity: 1 }, { x: 0, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0.12);
+      tl.to("#ec-word", { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "power3.out" }, 0.42);
+      tl.fromTo("#ec-tag", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.6);
+      tl.fromTo("#ec-url", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.66);
+      window.__timelines["endcard"] = tl;
+    })();
+  </script>
+</template>

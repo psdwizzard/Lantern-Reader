@@ -1,147 +1,192 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <title>Pocket Read Aloud</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .play-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .play-actions #playSelection {
-            flex: 1;
-        }
-        #stopReading {
-            flex: 0 0 auto;
-            padding: 12px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            border-radius: 12px;
-        }
-    </style>
+<meta charset="utf-8">
+<title>Lantern Reader</title>
+<link rel="stylesheet" href="ui/fonts.css">
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<script src="ui/settings.js"></script>
+<script src="ui/look.js"></script>
+<style>
+/* ---------- Popup shell: 380 wide, never scrolls on the main screen ---------- */
+html, body { width: 380px; }
+body {
+  position: relative; overflow: hidden;
+  background: radial-gradient(420px 220px at 50% -90px, var(--lr-bg-glow), transparent 70%), var(--lr-bg);
+  background-attachment: scroll;
+}
+body.is-picking { height: 600px; }
+.pop { display: flex; flex-direction: column; gap: var(--lr-4); padding: var(--lr-3) var(--lr-4) var(--lr-4); }
+/* The Clean page button adds a row: tighten the rhythm so the popup still fits without scrolling. */
+.pop.has-clean { gap: var(--lr-3); }
+[hidden] { display: none !important; }
+
+.pop-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--lr-control); }
+.pop-head .lr-btn { margin-right: calc(var(--lr-2) * -1); color: var(--lr-text-2); }
+
+/* Play / Stop */
+.pop-play { display: grid; grid-template-columns: 1fr auto; gap: var(--lr-3); }
+.pop-play .lr-i { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+.pop-status { display: flex; align-items: center; gap: var(--lr-2); min-height: 24px; margin-top: calc(var(--lr-2) * -1); font-size: var(--lr-text-sm); color: var(--lr-text-2); }
+.pop-status .lr-spinner { width: 16px; height: 16px; color: var(--lr-accent-text); }
+.pop-progress { height: 6px; border-radius: 3px; background: var(--lr-surface-3); overflow: hidden; flex: 1; min-width: 60px; }
+.pop-progress > i { display: block; height: 100%; width: 0; background: var(--lr-accent); border-radius: 3px; transition: width var(--lr-slow) var(--lr-ease); }
+.pop-status .lr-bars.is-still i { animation: none; }
+
+/* Voice box (closed picker) */
+.voicebox { display: flex; align-items: center; gap: var(--lr-2); padding: var(--lr-2); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: var(--lr-border-w) solid var(--lr-border-strong); cursor: pointer; }
+.voicebox:hover { background: var(--lr-surface-2); }
+.voicebox-main { display: flex; align-items: center; gap: var(--lr-3); flex: 1; min-width: 0; min-height: 56px; padding: 0 var(--lr-1) 0 var(--lr-2); background: none; border: 0; text-align: left; cursor: pointer; border-radius: var(--lr-radius-md); }
+.voice-name { font-size: var(--lr-text-lg); font-weight: var(--lr-weight-bold); line-height: 1.25; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.voice-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-name .lr-i { color: var(--lr-accent-text); fill: currentColor; }
+.voice-meta { display: grid; gap: 4px; min-width: 0; }
+.voice-meta .lr-badges { flex-wrap: nowrap; overflow: hidden; }
+.voicebox .chev { color: var(--lr-text-2); margin-right: var(--lr-1); }
+.voicebox .lr-hear:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Rows */
+.pop-row { display: flex; align-items: center; gap: var(--lr-3); }
+.pop-row > .lr-i { color: var(--lr-text-2); }
+.pop-row label { font-weight: var(--lr-weight-medium); white-space: nowrap; }
+.pop-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-weight: var(--lr-weight-medium); }
+.pop-label output { color: var(--lr-accent-text); font-weight: var(--lr-weight-bold); font-size: var(--lr-text-lg); }
+.speed { display: grid; grid-template-columns: auto 1fr auto; gap: var(--lr-2); align-items: center; }
+.speed .lr-btn { padding: 0 var(--lr-3); }
+.lang-note { display: flex; align-items: center; gap: var(--lr-2); margin-top: calc(var(--lr-2) * -1); font-size: var(--lr-text-sm); color: var(--lr-text-2); }
+.lang-note .lr-spinner { width: 16px; height: 16px; color: var(--lr-accent-text); }
+.lang-note .lr-i { color: var(--lr-ok); }
+.site { display: flex; align-items: center; gap: var(--lr-3); padding: var(--lr-3) var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: 1px solid var(--lr-border); line-height: 1.35; }
+.site b { display: block; overflow-wrap: anywhere; }
+.site > .lr-i { color: var(--lr-text-2); }
+.notice-actions { display: flex; gap: var(--lr-2); flex-wrap: wrap; margin-top: var(--lr-3); }
+.notice-actions .lr-btn--ghost { color: var(--lr-text); }
+.lr-notice > .lr-i { flex: none; }
+.lr-notice b { margin-bottom: 2px; }
+
+/* ---------- Voice picker: a sheet over the whole popup ---------- */
+.sheet { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--lr-bg); }
+.sheet:not([hidden]) { animation: sheet-in var(--lr-slow) var(--lr-ease); }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-top { display: grid; gap: var(--lr-3); padding: var(--lr-3) var(--lr-4); border-bottom: 1px solid var(--lr-border); }
+.sheet-title { display: flex; align-items: center; gap: var(--lr-1); margin-left: calc(var(--lr-2) * -1); }
+.sheet-title h2 { font-size: var(--lr-text-lg); }
+.sheet-list { flex: 1; overflow-y: auto; padding: var(--lr-2); scroll-padding: var(--lr-2); }
+.sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--lr-2); padding: var(--lr-3) var(--lr-4); border-top: 1px solid var(--lr-border); background: var(--lr-surface); }
+.group-label { padding: var(--lr-2) var(--lr-2) var(--lr-1); font-size: var(--lr-text-sm); font-weight: var(--lr-weight-medium); color: var(--lr-text-2); }
+
+.opt { display: flex; align-items: center; gap: var(--lr-3); min-height: 64px; padding: var(--lr-2); border-radius: var(--lr-radius-md); cursor: pointer; border: var(--lr-border-w) solid transparent; }
+.opt:hover, .opt.is-active { background: var(--lr-surface-2); }
+.opt.is-active { border-color: var(--lr-focus); }
+.opt[aria-selected="true"] { background: var(--lr-accent-wash); }
+.opt .tick { color: var(--lr-accent-text); visibility: hidden; }
+.opt[aria-selected="true"] .tick { visibility: visible; }
+.opt .lr-iconbtn { margin: 0 -6px; }
+.opt .star-gap { width: 32px; flex: none; }
+.pk-empty { padding: var(--lr-8) var(--lr-4); }
+</style>
 </head>
-<body data-theme="dark">
-    <div class="header">
-        <img src="images/icon128.png" alt="Pocket Read Aloud logo">
-        <h1>Pocket Read Aloud</h1>
+<body>
+<script src="ui/icons.js"></script>
+
+<main class="pop" id="main" aria-label="Lantern Reader">
+  <header class="pop-head">
+    <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+    <button class="lr-btn lr-btn--ghost lr-btn--sm" id="settingsBtn" type="button"><svg class="lr-i" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
+  </header>
+
+  <!-- A blocking problem replaces the status line. -->
+  <div class="lr-notice lr-notice--warn" id="notice" role="alert" hidden>
+    <svg class="lr-i" aria-hidden="true"><use href="#i-warn"/></svg>
+    <div class="lr-grow">
+      <b id="noticeTitle"></b><span id="noticeText"></span>
+      <div class="notice-actions" id="noticeActions">
+        <button class="lr-btn lr-btn--primary lr-btn--sm" id="retryBtn" type="button">Light it again</button>
+        <button class="lr-btn lr-btn--sm lr-btn--ghost" id="hearHelpBtn" type="button" aria-pressed="false"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg><span>Hear help</span></button>
+      </div>
     </div>
+  </div>
 
-    <!-- Primary action: read the current selection (or clipboard, in Google Docs) -->
-    <div class="play-bar">
-        <div class="play-actions">
-            <button id="playSelection">▶ Play Selected Text</button>
-            <button id="stopReading" title="Stop reading (Ctrl+Shift+S also toggles)">■ Stop</button>
-        </div>
-        <p class="play-status" id="playStatus"></p>
+  <div class="pop-play">
+    <button class="lr-btn lr-btn--primary lr-btn--lg" id="playBtn" type="button"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+    <button class="lr-btn lr-btn--lg" id="stopBtn" type="button" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+  </div>
+  <p class="pop-status" id="status" role="status"></p>
+
+  <div>
+    <div class="pop-label"><span id="voiceLabel">Voice</span></div>
+    <div class="voicebox" id="voicebox">
+      <button class="voicebox-main" id="voiceTrigger" type="button" aria-haspopup="dialog" aria-labelledby="voiceLabel voiceName">
+        <span class="voice-meta">
+          <span class="voice-name"><span id="voiceName">…</span><svg class="lr-i lr-i--sm" id="voiceStar" role="img" aria-label="Favorite"><use href="#i-star"/></svg></span>
+          <span class="lr-badges" id="voiceBadges"></span>
+        </span>
+      </button>
+      <button class="lr-hear" id="voiceHear" type="button" aria-label="Hear this voice" title="Hear this voice" aria-pressed="false"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+      <svg class="lr-i chev" aria-hidden="true"><use href="#i-down"/></svg>
     </div>
+  </div>
 
-    <!-- Tab navigation -->
-    <div class="tab-navigation">
-        <button class="tab-button active" data-tab="server-tab">Server</button>
-        <button class="tab-button" data-tab="playlist-tab">Create Playlist</button>
-        <button class="tab-button" data-tab="dictionary-tab">Dictionary</button>
+  <div>
+    <div class="pop-label"><label for="speed">Speed</label><output id="speedValue" for="speed">1× · Normal</output></div>
+    <div class="speed">
+      <button class="lr-btn lr-btn--sm" id="slowerBtn" type="button"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-minus"/></svg>Slower</button>
+      <input id="speed" class="lr-slider" type="range" min="0.5" max="2" step="0.1" value="1">
+      <button class="lr-btn lr-btn--sm" id="fasterBtn" type="button">Faster<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
     </div>
-    
-    <!-- Server tab content -->
-    <div class="tab-content active" id="server-tab">
-        <div class="content">
-            <div class="connection-mode-container">
-                <label>Connection Mode:</label>
-                <div class="radio-group">
-                    <label class="radio-label">
-                        <input type="radio" name="connectionMode" value="direct" id="modeDirect" checked>
-                        Direct (local)
-                    </label>
-                    <label class="radio-label">
-                        <input type="radio" name="connectionMode" value="relay" id="modeRelay">
-                        Relay (advanced)
-                    </label>
-                </div>
-            </div>
+  </div>
 
-            <div class="relay-url-container" id="relayUrlContainer" style="display: none;">
-                <label for="relayUrl">Relay URL:</label>
-                <input type="text" id="relayUrl" placeholder="https://your-relay.example.com">
-            </div>
+  <div class="pop-row">
+    <svg class="lr-i" aria-hidden="true"><use href="#i-globe"/></svg>
+    <label for="readIn">Read in</label>
+    <select id="readIn" class="lr-select lr-grow">
+      <option value="">Same as the page</option>
+      <option value="en" lang="en">English</option>
+      <option value="es" lang="es">Español</option>
+      <option value="fr" lang="fr">Français</option>
+      <option value="de" lang="de">Deutsch</option>
+      <option value="it" lang="it">Italiano</option>
+      <option value="pt" lang="pt">Português</option>
+      <option value="nl" lang="nl">Nederlands</option>
+    </select>
+  </div>
+  <p class="lang-note" id="langNote" role="status" hidden></p>
 
-            <div class="server-ip-container" id="serverIpContainer">
-                <div class="server-ip-input">
-                    <label for="serverIp">Server address (port 8020):</label>
-                    <input type="text" id="serverIp" placeholder="localhost" value="localhost">
-                </div>
-            </div>
+  <div class="site" id="siteRow" hidden>
+    <svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg>
+    <span class="lr-grow" id="siteLabel">Always use this voice on <b id="siteName"></b></span>
+    <button class="lr-switch" id="siteSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="siteLabel"></button>
+  </div>
 
-            <div class="save-connection-container">
-                <button id="saveServerIp">Save</button>
-            </div>
-            
-            <div class="button-row">
-                <button id="refreshList">Refresh List</button>
-            </div>
+  <button class="lr-btn lr-btn--sm lr-btn--block" id="cleanBtn" type="button" hidden><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-book"/></svg>Clean page</button>
+</main>
 
-            <select id="voiceList">
-                <option value="">-- Select a Voice or Set --</option>
-            </select>
-        </div>
-
-        <div class="current-voice">
-            <h2>Current Voice/Set:</h2>
-            <p id="currentVoice">Loading...</p>
-        </div>
+<!-- Voice picker sheet (combobox + listbox, spec section 10) -->
+<div class="sheet" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" hidden>
+  <div class="sheet-top">
+    <div class="sheet-title">
+      <button class="lr-iconbtn" id="pkBack" type="button" aria-label="Back" title="Back"><svg class="lr-i" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <h2 id="pk-title">Pick a voice</h2>
     </div>
-    
-    <!-- Create Playlist tab content -->
-    <div class="tab-content" id="playlist-tab">
-        <div class="content">
-            <label for="playlistName">Playlist Name:</label>
-            <input type="text" id="playlistName" placeholder="Enter playlist name">
-            
-            <button id="refreshVoices">Refresh Voices</button>
-            
-            <div class="voice-list-container">
-                <div id="voiceCheckboxes" class="voice-checkboxes">
-                    <!-- Voice checkboxes will be added here via JavaScript -->
-                </div>
-            </div>
-            
-            <button id="savePlaylist">Save Playlist</button>
-        </div>
+    <div class="lr-search">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-search"/></svg>
+      <input class="lr-input" id="pkSearch" type="text" placeholder="Find a voice" aria-label="Find a voice" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="true" aria-controls="pkList" aria-autocomplete="list">
     </div>
-    
-    <!-- Dictionary tab content -->
-    <div class="tab-content" id="dictionary-tab">
-        <div class="content">
-            <div class="dictionary-form">
-                <div class="dictionary-inputs">
-                    <div class="form-group">
-                        <label for="dictionaryWord">Word:</label>
-                        <input type="text" id="dictionaryWord" placeholder="Word to correct">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="dictionaryPronunciation">Pronunciation:</label>
-                        <input type="text" id="dictionaryPronunciation" placeholder="Phonetic pronunciation">
-                    </div>
-                </div>
-                
-                <button id="addToDictionary">Add</button>
-            </div>
-            
-            <div class="dictionary-list-container">
-                <h3>Dictionary Entries</h3>
-                <div id="dictionaryEntries" class="dictionary-entries">
-                    <!-- Dictionary entries will be added here via JavaScript -->
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="lr-chips lr-chips--scroll" id="pkChips" role="group" aria-label="Show only"></div>
+  </div>
+  <div class="sheet-list" id="pkList" role="listbox" aria-label="Voices"></div>
+  <p class="lr-sr" id="pkLive" aria-live="polite"></p>
+  <div class="sheet-foot">
+    <button class="lr-btn lr-btn--sm" id="pkAdd" type="button"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a voice</button>
+    <button class="lr-btn lr-btn--sm lr-btn--ghost" id="pkAll" type="button">All voices<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-open"/></svg></button>
+  </div>
+</div>
 
-    <!-- Theme toggle button -->
-    <div class="theme-toggle">
-        <button id="toggleTheme">◐ Toggle Theme</button>
-    </div>
-
-    <script src="popup.js"></script>
+<script src="ui/api.js"></script>
+<script src="ui/hear.js"></script>
+<script src="ui/voices.js"></script>
+<script src="popup.js"></script>
 </body>
 </html>

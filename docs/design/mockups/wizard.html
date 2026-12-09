@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Reader — Add a voice</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.stage { display: grid; gap: var(--lr-10); justify-items: center; padding: var(--lr-8) var(--lr-4) var(--lr-16); }
+.stage > section { width: min(760px, 100%); }
+
+/* ---------- Wizard dialog ---------- */
+.wz { display: grid; gap: var(--lr-5); padding: var(--lr-6); border-radius: var(--lr-radius-xl); box-shadow: var(--lr-shadow-3); }
+.wz-head { display: flex; align-items: center; justify-content: space-between; gap: var(--lr-3); }
+.wz-title { font-size: var(--lr-text-2xl); }
+.wz-foot { display: flex; justify-content: space-between; gap: var(--lr-3); padding-top: var(--lr-5); border-top: 1px solid var(--lr-border); flex-wrap: wrap; }
+.say { display: flex; align-items: center; gap: var(--lr-3); color: var(--lr-text-2); }
+
+/* Stepper */
+.steps { display: flex; gap: var(--lr-2); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: var(--lr-2); padding: 4px var(--lr-4) 4px 4px; border-radius: var(--lr-radius-pill); color: var(--lr-text-2); background: var(--lr-surface-2); }
+.step-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lr-surface-3); font-weight: var(--lr-weight-bold); }
+.step--now { background: var(--lr-accent-wash); color: var(--lr-accent-text); font-weight: var(--lr-weight-bold); }
+.step--now .step-n { background: var(--lr-accent); color: var(--lr-on-accent); }
+.step--done .step-n { background: var(--lr-ok-wash); color: var(--lr-ok); }
+
+/* Step 1: source cards */
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--lr-4); }
+.source { position: relative; display: grid; gap: var(--lr-2); justify-items: start; align-content: start; padding: var(--lr-5); text-align: left; cursor: pointer; border-radius: var(--lr-radius-lg); border: var(--lr-border-w) solid var(--lr-border-strong); background: var(--lr-surface-2); min-height: 200px; }
+.source:hover { background: var(--lr-surface-3); transform: translateY(-2px); }
+.source { transition: transform var(--lr-base) var(--lr-ease), background var(--lr-base) var(--lr-ease); }
+.source-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--lr-radius-lg); background: var(--lr-accent-wash); color: var(--lr-accent-text); margin-bottom: var(--lr-2); }
+.source b { font-size: var(--lr-text-xl); line-height: 1.2; }
+.source span { color: var(--lr-text-2); }
+.source[aria-checked="true"] { border-color: var(--lr-accent-text); background: var(--lr-accent-wash); box-shadow: var(--lr-glow); }
+.source[aria-checked="true"]::after { content: "✓"; position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-accent); color: var(--lr-on-accent); font-weight: 700; }
+
+/* Step 2: recorder */
+.rec { display: grid; grid-template-columns: 240px 1fr; gap: var(--lr-6); align-items: start; }
+@media (max-width: 640px) { .rec { grid-template-columns: 1fr; } }
+.rec-left { display: grid; gap: var(--lr-4); justify-items: center; }
+.ring { position: relative; width: 200px; height: 200px; }
+.ring svg { width: 100%; height: 100%; rotate: -90deg; }
+.ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+.ring .track { stroke: var(--lr-surface-3); }
+.ring .fill { stroke: var(--lr-accent); stroke-dasharray: 565.5; stroke-dashoffset: 226; transition: stroke-dashoffset 1s linear; }   /* 18 of 30 s */
+.ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.ring-text b { font-size: 56px; font-weight: var(--lr-weight-bold); font-variant-numeric: tabular-nums; }
+.ring-text span { color: var(--lr-text-2); }
+.meter { width: 100%; display: grid; gap: 6px; }
+.meter-bar { position: relative; height: 16px; border-radius: 8px; background: var(--lr-surface-3); overflow: hidden; }
+.meter-bar::before { content: ""; position: absolute; inset: 0 30% 0 25%; background: var(--lr-ok-wash); border-inline: 2px solid var(--lr-ok); }   /* the "good" zone */
+.meter-bar i { position: absolute; inset: 0 auto 0 0; width: 58%; border-radius: 8px; background: var(--lr-ok); transition: width 80ms linear; }
+.meter-words { display: flex; justify-content: space-between; font-size: var(--lr-text-sm); color: var(--lr-text-2); }
+.meter-words b { color: var(--lr-ok); }
+.recbtn { display: inline-flex; align-items: center; justify-content: center; gap: var(--lr-3); width: 100%; min-height: var(--lr-control-lg); border-radius: var(--lr-radius-pill); border: 0; cursor: pointer; font-size: var(--lr-text-xl); font-weight: var(--lr-weight-bold); background: var(--lr-danger); color: var(--lr-on-danger); }
+.recbtn .dot { width: 18px; height: 18px; border-radius: 4px; background: currentColor; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lr-2); }
+.line { display: flex; gap: var(--lr-3); align-items: center; padding: var(--lr-3) var(--lr-4); border-radius: var(--lr-radius-md); color: var(--lr-text-3); font-size: var(--lr-text-lg); }
+.line .mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-surface-3); font-size: var(--lr-text-sm); font-weight: 700; }
+.line--done { color: var(--lr-text-2); } .line--done .mark { background: var(--lr-ok-wash); color: var(--lr-ok); }
+.line--now { background: var(--lr-accent-wash); color: var(--lr-text); font-size: var(--lr-text-xl); font-weight: var(--lr-weight-medium); box-shadow: inset 0 0 0 1.5px var(--lr-accent-line); padding-block: var(--lr-4); align-items: flex-start; }
+.line--now .mark { background: var(--lr-accent); color: var(--lr-on-accent); margin-top: 2px; }
+.turn { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--lr-text-md); font-weight: var(--lr-weight-bold); color: var(--lr-accent-text); }
+
+/* Step 3: check, trim, name */
+.checks { display: grid; gap: var(--lr-2); }
+.trim { display: grid; gap: var(--lr-3); padding: var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-surface-2); }
+.wavebox { position: relative; height: 72px; display: flex; align-items: center; gap: 2px; padding: 0 2px; }
+.wavebox > i { flex: 1; border-radius: 2px; background: var(--lr-text-3); opacity: 0.5; }
+.wavebox .sel { position: absolute; top: 0; bottom: 0; left: 12%; width: 64%; border-radius: var(--lr-radius-sm); background: var(--lr-accent-wash); border: 2px solid var(--lr-accent); }
+.wavebox .sel::before, .wavebox .sel::after { content: ""; position: absolute; top: 50%; width: 14px; height: 44px; translate: 0 -50%; border-radius: 7px; background: var(--lr-accent); cursor: ew-resize; }
+.wavebox .sel::before { left: -8px; } .wavebox .sel::after { right: -8px; }
+.test { display: flex; align-items: center; gap: var(--lr-4); padding: var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-accent-wash); }
+.test q { font-size: var(--lr-text-lg); quotes: "“" "”"; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--lr-4); } @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+.consent { display: flex; gap: var(--lr-3); align-items: flex-start; padding: var(--lr-4); border-radius: var(--lr-radius-md); border: var(--lr-border-w) solid var(--lr-border-strong); cursor: pointer; font-size: var(--lr-text-lg); }
+.consent input { appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border-radius: 7px; border: 2px solid var(--lr-border-strong); background: var(--lr-surface-2); display: grid; place-items: center; cursor: pointer; }
+.consent input:checked { background: var(--lr-accent); border-color: var(--lr-accent); }
+.consent input:checked::after { content: "✓"; color: var(--lr-on-accent); font-weight: 800; font-size: 18px; }
+
+/* Setup needed */
+.setup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lr-3); }
+.setup-steps li { display: flex; align-items: center; gap: var(--lr-4); padding: var(--lr-4); border-radius: var(--lr-radius-md); background: var(--lr-surface-2); flex-wrap: wrap; }
+.setup-steps .step-n { flex: none; }
+.setup-steps .lr-grow { flex: 1 1 180px; }
+.unlit { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--lr-surface-2); }
+.unlit svg { width: 44px; height: 66px; filter: grayscale(1) opacity(0.6); }
+</style>
+</head>
+<body>
+<div class="mock-bar"><b>Add a voice</b> a dialog inside the Voice Library. All three steps are stacked here, then the “not set up yet” state. <button class="lr-btn lr-btn--sm" data-mock-theme>Switch light / dark</button></div>
+<div class="stage">
+
+<!-- ================= STEP 1 ================= -->
+<section><p class="mock-label">Step 1 · Choose a source</p>
+<div class="lr-card wz" role="dialog" aria-modal="true" aria-label="Add a voice, step 1 of 3">
+  <header class="wz-head"><ol class="steps" aria-label="Steps"><li class="step step--now" aria-current="step"><span class="step-n">1</span>Choose</li><li class="step step--todo"><span class="step-n">2</span>Record</li><li class="step step--todo"><span class="step-n">3</span>Check</li></ol><button class="lr-iconbtn" aria-label="Close"><svg class="lr-i " aria-hidden="true"><use href="#i-x"/></svg></button></header><h2 class="wz-title" tabindex="-1">Where is the voice?</h2>
+  <div class="sources" role="radiogroup" aria-label="Where is the voice?">
+    <button class="source" role="radio" aria-checked="true"><span class="source-ic"><svg class="lr-i lr-i--lg" aria-hidden="true"><use href="#i-mic"/></svg></span><b>Record my voice</b><span>Talk into your microphone. We will help.</span></button>
+    <button class="source" role="radio" aria-checked="false"><span class="source-ic"><svg class="lr-i lr-i--lg" aria-hidden="true"><use href="#i-upload"/></svg></span><b>Use a file</b><span>A recording you already have.</span></button>
+    <button class="source" role="radio" aria-checked="false"><span class="source-ic"><svg class="lr-i lr-i--lg" aria-hidden="true"><use href="#i-screen"/></svg></span><b>Record this computer</b><span>A video or call playing in a tab.</span></button>
+  </div>
+  <div class="say"><button class="lr-hear lr-hear--say" aria-label="Hear these choices"><svg class="lr-i " aria-hidden="true"><use href="#i-sound"/></svg></button><span>You need about 30 seconds of one person talking. A quiet room is best.</span></div>
+  <footer class="wz-foot"><button class="lr-btn lr-btn--ghost">Cancel</button><button class="lr-btn lr-btn--primary">Next<svg class="lr-i " aria-hidden="true"><use href="#i-right"/></svg></button></footer>
+</div></section>
+
+<!-- ================= STEP 2 ================= -->
+<section><p class="mock-label">Step 2 · Recording helper (recording, 18 of 30 seconds, on line 3)</p>
+<div class="lr-card wz" role="dialog" aria-modal="true" aria-label="Add a voice, step 2 of 3">
+  <header class="wz-head"><ol class="steps" aria-label="Steps"><li class="step step--done"><span class="step-n"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span>Choose</li><li class="step step--now" aria-current="step"><span class="step-n">2</span>Record</li><li class="step step--todo"><span class="step-n">3</span>Check</li></ol><button class="lr-iconbtn" aria-label="Close"><svg class="lr-i " aria-hidden="true"><use href="#i-x"/></svg></button></header><h2 class="wz-title" tabindex="-1">Listen, then say it</h2>
+  <div class="rec">
+    <div class="rec-left">
+      <div class="ring" role="timer" aria-label="18 of 30 seconds">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="fill" cx="100" cy="100" r="90"/></svg>
+        <div class="ring-text"><b>18</b><span>of 30 seconds</span></div>
+      </div>
+      <div class="meter"><div class="meter-bar" role="meter" aria-label="How loud" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Good"><i></i></div>
+        <div class="meter-words"><span>Quiet</span><b><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg> Good</b><span>Loud</span></div></div>
+      <button class="recbtn"><span class="dot"></span>Stop</button>
+      <button class="lr-btn lr-btn--ghost lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-undo"/></svg>Start again</button>
+    </div>
+    <div class="lr-stack">
+      <ol class="lines" aria-label="Lines to say">
+        <li class="line line--done"><span class="mark"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span>Hello. This is my reading voice.</li>
+        <li class="line line--done"><span class="mark"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span>The quick brown fox jumps over the lazy dog.</li>
+        <li class="line line--now" aria-current="true"><span class="mark">3</span><div>I like big ships, warm bread and yellow kites.<div class="turn" role="status"><span class="lr-bars" aria-hidden="true"><i></i><i></i><i></i></span>Your turn. Say it now.</div></div></li>
+        <li class="line"><span class="mark">4</span>Could you show me the way to the old lighthouse?</li>
+        <li class="line"><span class="mark">5</span>One, two, three, four, five.</li>
+        <li class="line"><span class="mark">6</span>Thank you for listening. Goodbye.</li>
+      </ol>
+      <div class="lr-row" style="flex-wrap:wrap">
+        <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Hear the line again</button>
+        <button class="lr-btn lr-btn--sm lr-btn--ghost">Skip this line</button>
+      </div>
+      <div class="lr-row"><span class="lr-grow" id="rl">Read each line to me first</span><button class="lr-switch" role="switch" aria-checked="true" aria-labelledby="rl"></button></div>
+    </div>
+  </div>
+  <footer class="wz-foot"><button class="lr-btn lr-btn--ghost"><svg class="lr-i " aria-hidden="true"><use href="#i-left"/></svg>Back</button><button class="lr-btn lr-btn--primary" disabled>Next<svg class="lr-i " aria-hidden="true"><use href="#i-right"/></svg></button></footer>
+</div></section>
+
+<!-- ================= STEP 3 ================= -->
+<section><p class="mock-label">Step 3 · Check and name</p>
+<div class="lr-card wz" role="dialog" aria-modal="true" aria-label="Add a voice, step 3 of 3">
+  <header class="wz-head"><ol class="steps" aria-label="Steps"><li class="step step--done"><span class="step-n"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span>Choose</li><li class="step step--done"><span class="step-n"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span>Record</li><li class="step step--now" aria-current="step"><span class="step-n">3</span>Check</li></ol><button class="lr-iconbtn" aria-label="Close"><svg class="lr-i " aria-hidden="true"><use href="#i-x"/></svg></button></header><h2 class="wz-title" tabindex="-1">Sounds good. Give it a name.</h2>
+  <div class="checks" aria-label="Sound check">
+    <div class="lr-notice lr-notice--ok"><svg class="lr-i " aria-hidden="true"><use href="#i-check"/></svg><div><b>Loud and clear</b>Nice and steady, no crackle, long enough.</div></div>
+    <div class="lr-notice lr-notice--warn"><svg class="lr-i " aria-hidden="true"><use href="#i-cut"/></svg><div class="lr-grow"><b>A few long quiet bits</b>We cut them out for you.</div><button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button></div>
+  </div>
+  <div class="trim">
+    <div class="lr-row"><div class="lr-grow"><b>We picked the best 30 seconds</b><div class="lr-hint">Drag the ends to change it. Or leave it.</div></div>
+      <button class="lr-hear" aria-label="Hear the clip"><svg class="lr-i " aria-hidden="true"><use href="#i-play"/></svg></button></div>
+    <div class="wavebox" role="group" aria-label="Clip: 0:04 to 0:34"><i style="height:8%"></i><i style="height:8%"></i><i style="height:52%"></i><i style="height:35%"></i><i style="height:69%"></i><i style="height:56%"></i><i style="height:30%"></i><i style="height:35%"></i><i style="height:8%"></i><i style="height:11%"></i><i style="height:20%"></i><i style="height:32%"></i><i style="height:60%"></i><i style="height:88%"></i><i style="height:38%"></i><i style="height:33%"></i><i style="height:26%"></i><i style="height:8%"></i><i style="height:8%"></i><i style="height:41%"></i><i style="height:88%"></i><i style="height:37%"></i><i style="height:87%"></i><i style="height:42%"></i><i style="height:22%"></i><i style="height:8%"></i><i style="height:10%"></i><i style="height:47%"></i><i style="height:37%"></i><i style="height:70%"></i><i style="height:76%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:13%"></i><i style="height:8%"></i><i style="height:8%"></i><i style="height:54%"></i><i style="height:56%"></i><i style="height:55%"></i><i style="height:69%"></i><i style="height:50%"></i><i style="height:27%"></i><i style="height:14%"></i><i style="height:16%"></i><i style="height:27%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:91%"></i><i style="height:73%"></i><i style="height:35%"></i><i style="height:33%"></i><i style="height:8%"></i><i style="height:8%"></i><i style="height:58%"></i><i style="height:40%"></i><i style="height:66%"></i><i style="height:35%"></i><i style="height:61%"></i><i style="height:42%"></i><i style="height:11%"></i><i style="height:19%"></i><i style="height:30%"></i><i style="height:65%"></i><i style="height:71%"></i><i style="height:72%"></i><i style="height:57%"></i><i style="height:58%"></i><i style="height:32%"></i><i style="height:8%"></i><i style="height:8%"></i><i style="height:27%"></i><i style="height:73%"></i><i style="height:76%"></i><i style="height:94%"></i><i style="height:68%"></i><i style="height:26%"></i><i style="height:9%"></i><i style="height:16%"></i><i style="height:20%"></i><i style="height:53%"></i><i style="height:44%"></i><i style="height:42%"></i><i style="height:34%"></i><i style="height:55%"></i><i style="height:14%"></i><i style="height:8%"></i><i style="height:8%"></i><i style="height:64%"></i><i style="height:36%"></i><i style="height:64%"></i><i style="height:67%"></i><i style="height:71%"></i><i style="height:43%"></i><i style="height:13%"></i><i style="height:11%"></i><i style="height:34%"></i><span class="sel"></span></div>
+    <div class="meter-words"><span>0:00</span><b style="color:var(--lr-accent-text)">30 seconds picked</b><span>0:47</span></div>
+  </div>
+  <div class="test"><button class="lr-hear lr-hear--lg" aria-label="Hear a test in this voice"><svg class="lr-i " aria-hidden="true"><use href="#i-play"/></svg></button>
+    <div><b>Try the new voice</b><div><q>Once upon a time, a lantern lit the way home.</q></div></div></div>
+  <div class="two">
+    <div class="lr-field"><label class="lr-label" for="n">Name</label><input id="n" class="lr-input" value="Grandpa Joe"></div>
+    <div class="lr-field"><label class="lr-label" for="ac">Accent</label><input id="ac" class="lr-input" placeholder="Like: Irish"></div>
+    <div class="lr-field"><span class="lr-label" id="sx">Sounds like</span><div class="lr-seg" role="radiogroup" aria-labelledby="sx"><button role="radio" aria-checked="false">Female</button><button role="radio" aria-checked="true">Male</button><button role="radio" aria-checked="false">Other</button></div></div>
+    <div class="lr-field"><span class="lr-label" id="ag">Age</span><div class="lr-seg" role="radiogroup" aria-labelledby="ag"><button role="radio" aria-checked="false">Child</button><button role="radio" aria-checked="false">Young</button><button role="radio" aria-checked="false">Adult</button><button role="radio" aria-checked="true">Older</button></div></div>
+  </div>
+  <label class="consent"><input type="checkbox"><span>This is my voice, or I have permission to use it.</span></label>
+  <footer class="wz-foot"><button class="lr-btn lr-btn--ghost"><svg class="lr-i " aria-hidden="true"><use href="#i-left"/></svg>Back</button><button class="lr-btn lr-btn--primary" disabled aria-describedby="why-off"><svg class="lr-i " aria-hidden="true"><use href="#i-check"/></svg>Save voice</button></footer>
+  <p class="lr-hint" id="why-off" style="text-align:right;margin-top:-8px">Tick the box to save.</p>
+</div></section>
+
+<!-- ================= STEP 3, problem variant ================= -->
+<section><p class="mock-label">Step 3 · When the check finds a problem (one at a time, plain words, always a fix)</p>
+<div class="lr-card wz">
+  <div class="checks">
+    <div class="lr-notice lr-notice--danger"><svg class="lr-i " aria-hidden="true"><use href="#i-warn"/></svg><div class="lr-stack lr-grow"><div><b>Too quiet</b>We could not hear the voice well. Move closer and try again.</div>
+      <div class="lr-row" style="flex-wrap:wrap"><button class="lr-btn lr-btn--primary lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-mic"/></svg>Record again</button><button class="lr-btn lr-btn--sm">Make it louder for me</button></div></div></div>
+    <div class="lr-notice lr-notice--danger"><svg class="lr-i " aria-hidden="true"><use href="#i-warn"/></svg><div class="lr-stack lr-grow"><div><b>Too loud</b>The sound is crackly. Sit a little further back.</div>
+      <div class="lr-row"><button class="lr-btn lr-btn--primary lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-mic"/></svg>Record again</button></div></div></div>
+    <div class="lr-notice lr-notice--danger"><svg class="lr-i " aria-hidden="true"><use href="#i-warn"/></svg><div class="lr-stack lr-grow"><div><b>Too short</b>We have 9 seconds. We need at least 15.</div>
+      <div class="lr-row"><button class="lr-btn lr-btn--primary lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-mic"/></svg>Record some more</button></div></div></div>
+  </div>
+</div></section>
+
+<!-- ================= NOT SET UP YET ================= -->
+<section><p class="mock-label">State · The voice model is not set up yet (shown instead of step 1)</p>
+<div class="lr-card wz" role="dialog" aria-modal="true" aria-labelledby="su">
+  <header class="wz-head"><div class="lr-row"><span class="unlit"><svg aria-hidden="true"><use href="#lr-mark"/></svg></span></div><button class="lr-iconbtn" aria-label="Close"><svg class="lr-i " aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <h2 class="wz-title" id="su">One more step to add voices</h2>
+  <div class="say"><button class="lr-hear lr-hear--say" aria-label="Hear this"><svg class="lr-i " aria-hidden="true"><use href="#i-sound"/></svg></button><span>To copy a voice, Lantern needs a free key. It takes about 2 minutes. You only do it once. A grown-up can help.</span></div>
+  <ol class="setup-steps">
+    <li><span class="step-n" style="background:var(--lr-ok-wash);color:var(--lr-ok)"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg></span><span class="lr-grow"><b>Make a free Hugging Face account</b></span><span class="lr-hint">Done</span></li>
+    <li><span class="step-n" style="background:var(--lr-accent);color:var(--lr-on-accent)">2</span><span class="lr-grow"><b>Say yes to the voice rules</b><div class="lr-hint">Opens a page. Press “Agree”.</div></span><button class="lr-btn lr-btn--primary lr-btn--sm">Open the page<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-open"/></svg></button></li>
+    <li><span class="step-n">3</span><span class="lr-grow"><b>Paste your key</b><div class="lr-row" style="margin-top:8px"><input class="lr-input lr-grow" placeholder="hf_…" aria-label="Your key" spellcheck="false"><button class="lr-btn" disabled>Check</button></div></span></li>
+  </ol>
+  <p class="lr-hint">Starter voices work without this. <a href="#">Why do I need a key?</a></p>
+  <footer class="wz-foot"><button class="lr-btn lr-btn--ghost">Not now</button><button class="lr-btn" disabled>Add a voice<svg class="lr-i " aria-hidden="true"><use href="#i-right"/></svg></button></footer>
+</div></section>
+
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

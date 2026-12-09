@@ -1,5 +1,26 @@
 # Dev blog
 
+## 2026-12-10 — Lantern Reader: rebuild, review fixes, Mac app, website
+
+**What changed:** Pocket Read Aloud became **Lantern Reader**, a free reading tool for people with
+dyslexia. New server voice library API (upload/record/trash, 19 CC0/CC-BY starter voices, runs
+without the gated cloning model), 7 languages with local MarianMT translation (opt-in downloads
+only), Fable-designed popup/Settings/Voice Library/Add-a-voice wizard/Mixes, on-page sentence +
+word highlighting, mini-player, ruler, Alt+click a word, Clean page, dyslexia fonts, Emerald
+easter egg, settings sync via chrome.storage.sync. Renamed everywhere (repo now
+psdwizzard/Lantern-Reader, new lantern icons, CREDITS.md). Mac menu-bar app + first-run setup +
+DMG in `installer/macos/`. An independent Opus review found 20 bugs; all fixed (server now needs
+`X-Lantern: 1` + allowed Origin, no surprise downloads, one read at a time, resume after long
+pause, clipboard only on Google Docs, safe dictionary, visible error messages). Website at
+`website/` with "Coming soon" app buttons, a GitHub link and a Linux/Intel-Mac call for testers,
+deployed by GitHub Pages to lanternreader.net (DNS at DreamHost).
+**State:** Server tests 13/13; live server smoke-tested (403 without handshake, 409 for
+uninstalled language, 0.15 s first audio). Mac app tested end to end on port 8040.
+**Where we left off:** Load the updated extension in real Chrome and test; then Windows installer.
+**Open / TODO:** Apple Developer ID (pending 6 weeks), HF OAuth app, Chrome Web Store, Kyutai
+email (send once the site is up), reel re-render with the new name, server CACHE_DIR, Kirby
+imports for reel v3/v4 and the new lantern icon.
+
 ## 2026-12-07 (evening): private voice library
 
 **What changed:** The 92 active reference clips and the personal playlists now live in a separate

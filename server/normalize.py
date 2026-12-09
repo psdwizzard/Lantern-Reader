@@ -27,7 +27,41 @@ MONTHS = ("January|February|March|April|May|June|July|August|September|October|"
 
 def _int_words(n: int) -> str:
     # American style: "one hundred four", not "one hundred and four".
-    return num2words(n).replace(",", "").replace(" and ", " ")
+    digits = str(n)
+    if len(digits.lstrip("-")) > 15:
+        return _digit_words(digits, "en")
+    try:
+        return num2words(n).replace(",", "").replace(" and ", " ")
+    except Exception:
+        return _digit_words(digits, "en")
+
+
+def _digit_words(digits: str, language: str) -> str:
+    try:
+        return ("minus " if digits.startswith("-") else "") + " ".join(
+            num2words(int(d), lang=language) for d in digits if d.isdigit())
+    except Exception:
+        return digits
+
+
+def _other_number(raw: str, language: str) -> str:
+    cleaned = raw.replace(",", "")
+    if len(cleaned.lstrip("-").replace(".", "")) > 15:
+        return _digit_words(cleaned, language)
+    try:
+        value = float(cleaned) if "." in cleaned else int(cleaned)
+        return num2words(value, lang=language)
+    except Exception:
+        return _digit_words(cleaned, language)
+
+
+def _ordinal_words(digits: str) -> str:
+    if len(digits) > 15:
+        return _digit_words(digits, "en")
+    try:
+        return num2words(int(digits), to="ordinal")
+    except Exception:
+        return _digit_words(digits, "en")
 
 
 def _year_words(n: int) -> str:
@@ -40,10 +74,10 @@ def _number(match) -> str:
     raw = raw.lstrip("-").replace(",", "")
     if "." in raw:
         whole, frac = raw.split(".", 1)
-        words = (_int_words(int(whole)) if whole else "zero") + " point " + " ".join(
-            num2words(int(d)) for d in frac)
+        words = (_int_words(int(whole)) if whole and len(whole) <= 15 else _digit_words(whole, "en") if whole else "zero") + " point " + " ".join(
+            _int_words(int(d)) for d in frac)
     else:
-        words = _int_words(int(raw))
+        words = _int_words(int(raw)) if len(raw) <= 15 else _digit_words(raw, "en")
     return ("minus " if neg else "") + words
 
 
@@ -63,7 +97,12 @@ def _time(match: re.Match) -> str:
     return words
 
 
-def normalize(text: str) -> str:
+def normalize(text: str, language: str = "en") -> str:
+    if language != "en":
+        # English-specific dates, units and abbreviations would corrupt other languages.
+        return re.sub(r"\s+", " ", re.sub(
+            r"(?<!\w)-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?",
+            lambda m: _other_number(m.group(), language), text)).strip()
     t = text
 
     for pat, rep in ABBREVIATIONS.items():
@@ -93,7 +132,8 @@ def normalize(text: str) -> str:
     t = re.sub(r"\b((?:error|status|code|HTTP)\s+)([1-5]\d\d)\b", lambda m: m.group(1) + _code(m.group(2)), t, flags=re.I)
 
     # Ordinals: 4th, 21st, 102nd
-    t = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: num2words(int(m.group(1)), to="ordinal"), t)
+    t = re.sub(r"\b(\d+)(st|nd|rd|th)\b",
+               lambda m: _ordinal_words(m.group(1)), t)
 
     # Standalone years 1100-2099 (not followed by more digits/units): "in 2026" -> "twenty twenty-six"
     t = re.sub(r"(?<![\d,.$])\b(1[1-9]\d{2}|20\d{2})\b(?![\d%]|[,.]\d|\s*(?:" + "|".join(UNITS) + r")\b)",

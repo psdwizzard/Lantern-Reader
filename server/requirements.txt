@@ -3,3 +3,6 @@ fastapi
 uvicorn
 soundfile
 num2words
+python-multipart
+transformers>=4.40,<5
+sentencepiece

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Reader · Settings</title>
+<link rel="icon" href="images/icon32.png">
+<link rel="stylesheet" href="ui/fonts.css">
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<link rel="stylesheet" href="settings.css">
+<script src="ui/settings.js"></script>
+<script src="ui/look.js"></script>
+</head>
+<body>
+<script src="ui/icons.js"></script>
+
+<header class="lr-topbar">
+  <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+  <h1>Settings</h1>
+  <span class="lr-sync" id="syncLine" title="Voices stay on this computer." role="status">
+    <svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-cloud"/></svg><span id="syncText">Saved. Your settings follow you to your other computers.</span>
+  </span>
+</header>
+
+<div class="shell">
+  <nav class="nav" aria-label="Settings">
+    <a href="#voices"><svg class="lr-i" aria-hidden="true"><use href="#i-sound"/></svg>Voices</a>
+    <a href="#help"><svg class="lr-i" aria-hidden="true"><use href="#i-sentence"/></svg>Reading help</a>
+    <a href="#look"><svg class="lr-i" aria-hidden="true"><use href="#i-type"/></svg>Look</a>
+    <a href="#words"><svg class="lr-i" aria-hidden="true"><use href="#i-dict"/></svg>Tricky words</a>
+    <a href="#sites"><svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg>Site voices</a>
+    <a href="#keys"><svg class="lr-i" aria-hidden="true"><use href="#i-keys"/></svg>Shortcut</a>
+    <hr class="lr-divider">
+    <a href="#server"><svg class="lr-i" aria-hidden="true"><use href="#i-plug"/></svg>Connection</a>
+    <a href="#about"><svg class="lr-i" aria-hidden="true"><use href="#i-info"/></svg>About</a>
+  </nav>
+
+  <main class="sections">
+
+    <!-- Voices -->
+    <section class="lr-card sec" id="voices" aria-labelledby="h-voices">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-sound"/></svg><div><h2 id="h-voices">Voices</h2><p id="voiceCount">Looking for your voices…</p></div></div>
+      <div class="lr-row wrap">
+        <button class="lr-btn lr-btn--primary" type="button" data-library=""><svg class="lr-i" aria-hidden="true"><use href="#i-open"/></svg>Open Voice Library</button>
+        <button class="lr-btn" type="button" data-library="#add"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg>Add a voice</button>
+        <button class="lr-btn lr-btn--ghost" type="button" data-library="#mixes"><svg class="lr-i" aria-hidden="true"><use href="#i-mix"/></svg>Mixes</button>
+      </div>
+      <p class="lr-hint">A mix is a group of voices. Lantern picks one each time.</p>
+    </section>
+
+    <!-- Reading help -->
+    <section class="lr-card sec" id="help" aria-labelledby="h-help">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-sentence"/></svg><div><h2 id="h-help">Reading help</h2><p>Turn on what helps you. Turn off what does not.</p></div></div>
+      <div id="helpRows"></div>
+    </section>
+
+    <!-- Look -->
+    <section class="lr-card sec" id="look" aria-labelledby="h-look">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-type"/></svg><div><h2 id="h-look">Look</h2><p>Colors, letters and size.</p></div></div>
+      <div class="lr-field"><span class="lr-label" id="l-theme">Colors</span>
+        <div class="lr-seg" role="radiogroup" aria-labelledby="l-theme" id="themeSeg">
+          <button type="button" role="radio" data-value="dark"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+          <button type="button" role="radio" data-value="light"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+          <button type="button" role="radio" data-value="system"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-screen"/></svg>Same as my computer</button>
+        </div></div>
+      <div class="lr-field"><span class="lr-label" id="l-font">Letters</span>
+        <div class="fonts" role="radiogroup" aria-labelledby="l-font" id="fontCards">
+          <button class="fontcard" type="button" role="radio" data-value="opendyslexic" style="font-family:var(--lr-font-opendyslexic)"><strong>Aa</strong><span>OpenDyslexic</span></button>
+          <button class="fontcard" type="button" role="radio" data-value="lexend" style="font-family:var(--lr-font-lexend)"><strong>Aa</strong><span>Lexend</span></button>
+          <button class="fontcard" type="button" role="radio" data-value="atkinson" style="font-family:var(--lr-font-atkinson)"><strong>Aa</strong><span>Atkinson</span></button>
+          <button class="fontcard" type="button" role="radio" data-value="system" style="font-family:var(--lr-font-system)"><strong>Aa</strong><span>My computer’s</span></button>
+        </div></div>
+      <div class="lr-field"><label class="lr-label" for="size">Size</label>
+        <div class="sizer"><span class="size-a size-a--sm" aria-hidden="true">A</span>
+          <input id="size" class="lr-slider" type="range" min="0" max="3" step="1" value="1">
+          <span class="size-a size-a--lg" aria-hidden="true">A</span></div></div>
+      <div class="sample" aria-label="Preview">The old lighthouse stood at the edge of the bay. <mark>Every night its lamp <b>turned</b> slowly over the water.</mark> Ships far out at sea could find their way home.</div>
+    </section>
+
+    <!-- Tricky words (pronunciation dictionary) -->
+    <section class="lr-card sec" id="words" aria-labelledby="h-words">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-dict"/></svg><div><h2 id="h-words">Tricky words</h2><p>Teach Lantern how to say a name or word.</p></div></div>
+      <div class="lr-stack" id="dictRows"></div>
+      <form class="dict-row" id="dictAdd" role="group" aria-label="New word">
+        <input class="lr-input" id="newWord" placeholder="Word" aria-label="Word" autocomplete="off" spellcheck="false">
+        <svg class="lr-i" aria-hidden="true"><use href="#i-right"/></svg>
+        <input class="lr-input" id="newSay" placeholder="Say it like…" aria-label="Say it like" autocomplete="off" spellcheck="false">
+        <button class="lr-hear" type="button" id="newHear" aria-label="Hear it" title="Hear it" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="lr-btn lr-btn--sm" type="submit" id="newAddBtn" disabled>Add</button>
+      </form>
+    </section>
+
+    <!-- Site voices -->
+    <section class="lr-card sec" id="sites" aria-labelledby="h-sites">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg><div><h2 id="h-sites">Site voices</h2><p>These sites always use their own voice.</p></div></div>
+      <div id="siteRows"></div>
+      <p class="lr-hint">To add one, open Lantern on that site and turn on “Always use this voice”.</p>
+    </section>
+
+    <!-- Keyboard shortcut -->
+    <section class="lr-card sec" id="keys" aria-labelledby="h-keys">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-keys"/></svg><div><h2 id="h-keys">Shortcut</h2><p>Start and stop reading without the mouse.</p></div></div>
+      <div class="lr-row wrap"><span class="keycaps" id="keycaps"></span><span class="lr-grow" id="keysWhat">Read the words you picked. Press again to stop.</span>
+        <button class="lr-btn lr-btn--sm" type="button" id="changeKeys">Change</button></div>
+    </section>
+
+    <!-- Connection (advanced, tucked away) -->
+    <section class="lr-card sec" id="server" aria-labelledby="h-server">
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-plug"/></svg><div><h2 id="h-server">Connection</h2>
+        <p class="lr-row status-line" role="status"><span class="dot" id="serverDot"></span><span id="serverText">Checking…</span></p></div></div>
+      <div class="lr-row wrap" id="serverActions" hidden>
+        <button class="lr-btn lr-btn--primary lr-btn--sm" type="button" id="relight">Light it again</button>
+        <button class="lr-btn lr-btn--sm lr-btn--ghost" type="button" id="hearServerHelp" aria-pressed="false" data-say="Your lantern has gone out. Open the Lantern app on this computer, then try again."><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Hear help</button>
+      </div>
+      <details class="adv" id="adv">
+        <summary><svg class="lr-i lr-i--sm chev" aria-hidden="true"><use href="#i-right"/></svg>For grown-ups: advanced</summary>
+        <div>
+          <div class="lr-field"><span class="lr-label" id="l-mode">How to connect</span>
+            <div class="lr-seg" role="radiogroup" aria-labelledby="l-mode" id="modeSeg">
+              <button type="button" role="radio" data-value="direct">This computer or network</button>
+              <button type="button" role="radio" data-value="relay">Relay (web address)</button>
+            </div></div>
+          <div class="lr-field" id="addrField"><label class="lr-label" for="addr">Server address</label>
+            <div class="lr-row"><input id="addr" class="lr-input lr-grow" spellcheck="false" autocomplete="off" placeholder="localhost" aria-describedby="addrHint"><button class="lr-btn" type="button" id="testAddr">Test</button></div>
+            <span class="lr-hint" id="addrHint">Leave this alone unless you moved the server. A name or address, with “:port” if it is not 8020.</span></div>
+          <div class="lr-field" id="relayField" hidden><label class="lr-label" for="relay">Relay address</label>
+            <div class="lr-row"><input id="relay" class="lr-input lr-grow" spellcheck="false" autocomplete="off" placeholder="https://reader.example.com"><button class="lr-btn" type="button" id="testRelay">Test</button></div>
+            <span class="lr-hint">The relay may ask you to sign in the first time.</span></div>
+          <p class="lr-hint" id="testResult" role="status"></p>
+          <div><button class="lr-btn lr-btn--ghost lr-btn--sm" type="button" id="resetConn"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-undo"/></svg>Put it back to normal</button></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- About -->
+    <section class="lr-card sec" id="about" aria-labelledby="h-about">
+      <div class="about">
+        <button class="logo-btn" type="button" id="aboutLogo" aria-label="Lantern Reader"><svg aria-hidden="true"><use href="#lr-logo"/></svg></button>
+        <div><h2 id="h-about">Lantern Reader</h2><p class="tagline">Light the way to reading.</p><p class="lr-hint" id="version">Free. Private. No account.</p></div>
+      </div>
+      <p>Everything happens on your computer. Nothing you read is sent anywhere.</p>
+
+      <div class="about-block">
+        <h3>Why we built this</h3>
+        <!-- PLACEHOLDER for the founder to edit: "Why we built this". Keep it to 3-4 short, warm sentences. -->
+        <p class="why">Lantern was made by someone who could not read until he was twelve. He remembers how hard words felt, and how much a kind voice helped. So Lantern is free, forever. It runs on your own computer, needs no account, and keeps what you read private.</p>
+      </div>
+
+      <div class="about-block">
+        <h3>What makes it work</h3>
+        <ul class="credits">
+          <li><b>Voices:</b> Kyutai Pocket TTS. Model weights under CC-BY-4.0.</li>
+          <li><b>Reading in other languages:</b> MarianMT “opus-mt” models by Helsinki-NLP. Apache-2.0 and CC-BY-4.0.</li>
+          <li><b>Letters:</b> OpenDyslexic, Lexend and Atkinson Hyperlegible. SIL Open Font License.</li>
+          <li><b>Starter voices:</b> VCTK (CC-BY-4.0), Voice-Zero from LibriVox (CC0), the Voice Donation Project (CC0) and Alba MacKenna (CC-BY-4.0).</li>
+        </ul>
+      </div>
+
+      <p class="lr-row sync-note"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-cloud"/></svg>Settings sync across your computers through Chrome. Voices stay on this computer.</p>
+      <p class="lr-sr" id="aboutLive" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="ui/api.js"></script>
+<script src="ui/hear.js"></script>
+<script src="ui/voices.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

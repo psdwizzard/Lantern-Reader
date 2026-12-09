@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Reader — Popup</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* ---------- Mockup canvas: several popups side by side ---------- */
+.canvas { display: flex; flex-wrap: wrap; gap: var(--lr-8); padding: var(--lr-6); align-items: flex-start; }
+@media (max-width: 420px) { .canvas { padding: 0; gap: var(--lr-6); } .mock-label, .mock-bar { padding-left: var(--lr-4); } }
+
+/* ---------- Popup shell: 380 x up to 600 ---------- */
+.pop {
+  width: 380px; max-height: 600px; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; gap: var(--lr-4);
+  padding: var(--lr-3) var(--lr-4) var(--lr-4);
+  background: radial-gradient(420px 220px at 50% -90px, var(--lr-bg-glow), transparent 70%), var(--lr-bg);
+  border: 1px solid var(--lr-border); border-radius: var(--lr-radius-md);
+}
+.pop-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--lr-control); }
+.pop-head .lr-btn { margin-right: calc(var(--lr-2) * -1); color: var(--lr-text-2); }
+
+/* Play / Stop */
+.pop-play { display: grid; grid-template-columns: 1fr auto; gap: var(--lr-3); }
+.pop-play .lr-i { width: 28px; height: 28px; }
+.pop-status { display: flex; align-items: center; gap: var(--lr-2); min-height: 24px; margin-top: calc(var(--lr-2) * -1); font-size: var(--lr-text-sm); color: var(--lr-text-2); }
+.pop-progress { height: 6px; border-radius: 3px; background: var(--lr-surface-3); overflow: hidden; flex: 1; }
+.pop-progress > i { display: block; height: 100%; width: 25%; background: var(--lr-accent); border-radius: 3px; }
+
+/* Voice picker: closed (the big button) */
+.voicebox { display: flex; align-items: center; gap: var(--lr-2); padding: var(--lr-2); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: var(--lr-border-w) solid var(--lr-border-strong); }
+.voicebox:hover { background: var(--lr-surface-2); }
+.voicebox-main { display: flex; align-items: center; gap: var(--lr-3); flex: 1; min-width: 0; min-height: 56px; padding: 0 var(--lr-1); background: none; border: 0; text-align: left; cursor: pointer; border-radius: var(--lr-radius-md); }
+.voice-name { font-size: var(--lr-text-lg); font-weight: var(--lr-weight-bold); line-height: 1.25; display: flex; align-items: center; gap: 6px; }
+.voice-name .lr-i { color: var(--lr-accent-text); fill: currentColor; }
+.voice-meta { display: grid; gap: 4px; min-width: 0; }
+.voice-meta .lr-badges { flex-wrap: nowrap; overflow: hidden; }
+.voicebox-main { padding-left: var(--lr-2); }
+.voicebox .chev { color: var(--lr-text-2); margin-right: var(--lr-1); }
+
+/* Voice picker: open (a sheet that covers the popup) */
+.sheet { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--lr-bg); }
+.sheet-top { display: grid; gap: var(--lr-3); padding: var(--lr-3) var(--lr-4); border-bottom: 1px solid var(--lr-border); }
+.sheet-title { display: flex; align-items: center; gap: var(--lr-1); margin-left: calc(var(--lr-2) * -1); }
+.sheet-list { flex: 1; overflow-y: auto; padding: var(--lr-2); }
+.sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--lr-2); padding: var(--lr-3) var(--lr-4); border-top: 1px solid var(--lr-border); background: var(--lr-surface); }
+.group-label { padding: var(--lr-2) var(--lr-2) var(--lr-1); font-size: var(--lr-text-sm); font-weight: var(--lr-weight-medium); color: var(--lr-text-2); }
+
+.opt { display: flex; align-items: center; gap: var(--lr-3); min-height: 64px; padding: var(--lr-2); border-radius: var(--lr-radius-md); cursor: pointer; border: var(--lr-border-w) solid transparent; }
+.opt:hover, .opt.is-active { background: var(--lr-surface-2); }
+.opt.is-active { border-color: var(--lr-focus); }              /* keyboard "you are here" (aria-activedescendant) */
+.opt[aria-selected="true"] { background: var(--lr-accent-wash); }
+.opt .tick { color: var(--lr-accent-text); visibility: hidden; }
+.opt[aria-selected="true"] .tick { visibility: visible; }
+.opt .lr-iconbtn { margin: 0 -6px; }
+
+/* Rows */
+.pop-row { display: flex; align-items: center; gap: var(--lr-3); }
+.pop-row > .lr-i { color: var(--lr-text-2); }
+.pop-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-weight: var(--lr-weight-medium); }
+.pop-label output { color: var(--lr-accent-text); font-weight: var(--lr-weight-bold); font-size: var(--lr-text-lg); }
+.speed { display: grid; grid-template-columns: auto 1fr auto; gap: var(--lr-2); align-items: center; }
+.speed .lr-btn { padding: 0 var(--lr-3); }
+.site { display: flex; align-items: center; gap: var(--lr-3); padding: var(--lr-3) var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: 1px solid var(--lr-border); line-height: 1.35; }
+.site b { display: block; overflow-wrap: anywhere; }
+.site > .lr-i { color: var(--lr-text-2); }
+</style>
+</head>
+<body>
+<div class="mock-bar"><b>Popup</b> 380 × ≤ 600. Four states shown. <button class="lr-btn lr-btn--sm" data-mock-theme>Switch light / dark</button></div>
+
+<div class="canvas">
+
+<!-- =====================================================
+     1. MAIN — ready to read
+     ===================================================== -->
+<section>
+  <p class="mock-label">1 · Ready</p>
+  <main class="pop" aria-label="Lantern Reader">
+    <header class="pop-head">
+      <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+      <button class="lr-btn lr-btn--ghost lr-btn--sm"><svg class="lr-i" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
+    </header>
+
+    <div class="pop-play">
+      <button class="lr-btn lr-btn--primary lr-btn--lg"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+      <button class="lr-btn lr-btn--lg" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+    <p class="pop-status" role="status">Pick some words, or press Play to hear the page.</p>
+
+    <div>
+      <div class="pop-label"><span id="v1">Voice</span></div>
+      <div class="voicebox">
+        <button class="voicebox-main" aria-haspopup="dialog" aria-labelledby="v1 v1name">
+          <span class="voice-meta">
+            <span class="voice-name" id="v1name">Brittany <svg class="lr-i lr-i--sm" aria-label="Favourite"><use href="#i-star"/></svg></span>
+            <span class="lr-badges"><span class="lr-badge">Female</span><span class="lr-badge">American</span><span class="lr-badge">Bright</span></span>
+          </span>
+        </button>
+        <button class="lr-hear" aria-label="Hear Brittany"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <svg class="lr-i chev" aria-hidden="true"><use href="#i-down"/></svg>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label"><label for="sp1">Speed</label><output for="sp1">1× · Normal</output></div>
+      <div class="speed">
+        <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-minus"/></svg>Slower</button>
+        <input id="sp1" class="lr-slider" type="range" min="0.5" max="2" step="0.1" value="1" style="--fill:33%" aria-valuetext="1 times, normal">
+        <button class="lr-btn lr-btn--sm">Faster<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
+
+    <div class="pop-row">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-globe"/></svg>
+      <label for="lang1" style="font-weight:500;white-space:nowrap">Read in</label>
+      <select id="lang1" class="lr-select lr-grow">
+        <option>Same as the page</option><option>English</option><option>Español</option><option>Français</option>
+        <option>Deutsch</option><option>Italiano</option><option>Português</option><option>Nederlands</option>
+      </select>
+    </div>
+
+    <div class="site">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg>
+      <span class="lr-grow" id="site1">Always use this voice on <b>mail.google.com</b></span>
+      <button class="lr-switch" role="switch" aria-checked="false" aria-labelledby="site1"></button>
+    </div>
+  </main>
+</section>
+
+<!-- =====================================================
+     2. VOICE PICKER — open
+     ===================================================== -->
+<section>
+  <p class="mock-label">2 · Voice picker open (keyboard is on “Andrew”)</p>
+  <div class="pop" style="height:600px">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+      <div class="sheet-top">
+        <div class="sheet-title">
+          <button class="lr-iconbtn" aria-label="Back"><svg class="lr-i" aria-hidden="true"><use href="#i-left"/></svg></button>
+          <h2 id="pk-title" style="font-size:var(--lr-text-lg)">Pick a voice</h2>
+        </div>
+        <div class="lr-search">
+          <svg class="lr-i" aria-hidden="true"><use href="#i-search"/></svg>
+          <input class="lr-input" type="text" placeholder="Find a voice" aria-label="Find a voice"
+                 role="combobox" aria-expanded="true" aria-controls="pk-list" aria-autocomplete="list" aria-activedescendant="pk-andrew">
+        </div>
+        <div class="lr-chips lr-chips--scroll" role="group" aria-label="Show only">
+          <button class="lr-chip" aria-pressed="false">Female</button>
+          <button class="lr-chip" aria-pressed="true">Male</button>
+          <button class="lr-chip" aria-pressed="false">American</button>
+          <button class="lr-chip" aria-pressed="false">British</button>
+          <button class="lr-chip" aria-pressed="false">Scottish</button>
+          <button class="lr-chip" aria-pressed="false">Español</button>
+          <button class="lr-chip" aria-pressed="false">Yours</button>
+        </div>
+      </div>
+
+      <div class="sheet-list" id="pk-list" role="listbox" aria-label="Voices">
+        <div role="group" aria-labelledby="g-fav">
+          <div class="group-label" id="g-fav">★ Favourites</div>
+          <div class="opt is-active" role="option" id="pk-andrew" aria-selected="false">
+            <button class="lr-hear" tabindex="-1" aria-pressed="true" aria-label="Stop Andrew"><svg class="lr-i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <span class="voice-meta lr-grow"><span class="voice-name">Andrew</span>
+              <span class="lr-badges"><span class="lr-badge">Male</span><span class="lr-badge">American</span><span class="lr-badge">Warm</span></span></span>
+            <svg class="lr-i tick" aria-hidden="true"><use href="#i-check"/></svg>
+            <button class="lr-iconbtn" tabindex="-1" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button>
+          </div>
+          <div class="opt" role="option" id="pk-dad" aria-selected="true">
+            <button class="lr-hear" tabindex="-1" aria-label="Hear Dad"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <span class="voice-meta lr-grow"><span class="voice-name">Dad</span>
+              <span class="lr-badges"><span class="lr-badge lr-badge--yours">Yours</span><span class="lr-badge">Male</span><span class="lr-badge">British</span></span></span>
+            <svg class="lr-i tick" aria-hidden="true"><use href="#i-check"/></svg>
+            <button class="lr-iconbtn" tabindex="-1" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button>
+          </div>
+        </div>
+        <div role="group" aria-labelledby="g-all">
+          <div class="group-label" id="g-all">All voices · 6</div>
+          <div class="opt" role="option" aria-selected="false">
+            <button class="lr-hear" tabindex="-1" aria-label="Hear Javert"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <span class="voice-meta lr-grow"><span class="voice-name">Javert</span>
+              <span class="lr-badges"><span class="lr-badge">Male</span><span class="lr-badge">French</span><span class="lr-badge">Deep</span></span></span>
+            <svg class="lr-i tick" aria-hidden="true"><use href="#i-check"/></svg>
+            <button class="lr-iconbtn" tabindex="-1" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button>
+          </div>
+          <div class="opt" role="option" aria-selected="false">
+            <button class="lr-hear" tabindex="-1" aria-label="Hear Marius"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <span class="voice-meta lr-grow"><span class="voice-name">Marius</span>
+              <span class="lr-badges"><span class="lr-badge">Male</span><span class="lr-badge">French</span><span class="lr-badge">Gentle</span></span></span>
+            <svg class="lr-i tick" aria-hidden="true"><use href="#i-check"/></svg>
+            <button class="lr-iconbtn" tabindex="-1" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button>
+          </div>
+          <div class="opt" role="option" aria-selected="false">
+            <button class="lr-hear" tabindex="-1" aria-label="Hear Bedtime mix"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <span class="voice-meta lr-grow"><span class="voice-name">Bedtime mix</span>
+              <span class="lr-badges"><span class="lr-badge">Mix · 3 voices</span></span></span>
+            <svg class="lr-i tick" aria-hidden="true"><use href="#i-check"/></svg>
+            <button class="lr-iconbtn" tabindex="-1" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-foot">
+        <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Add a voice</button>
+        <button class="lr-btn lr-btn--sm lr-btn--ghost">All voices<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-open"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     3. READING
+     ===================================================== -->
+<section>
+  <p class="mock-label">3 · Reading (site voice on)</p>
+  <main class="pop">
+    <header class="pop-head">
+      <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+      <button class="lr-btn lr-btn--ghost lr-btn--sm"><svg class="lr-i" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
+    </header>
+    <div class="pop-play">
+      <button class="lr-btn lr-btn--primary lr-btn--lg"><svg class="lr-i" aria-hidden="true"><use href="#i-pause"/></svg>Pause</button>
+      <button class="lr-btn lr-btn--lg"><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+    <p class="pop-status" role="status"><span class="lr-bars" aria-hidden="true"><i></i><i></i><i></i></span>Reading<span class="pop-progress" role="progressbar" aria-label="How far through" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"><i></i></span></p>
+    <div>
+      <div class="pop-label"><span>Voice</span></div>
+      <div class="voicebox">
+        <button class="voicebox-main" aria-haspopup="dialog">
+          <span class="voice-meta"><span class="voice-name">Dad <svg class="lr-i lr-i--sm" aria-label="Favourite"><use href="#i-star"/></svg></span>
+            <span class="lr-badges"><span class="lr-badge lr-badge--yours">Yours</span><span class="lr-badge">Male</span><span class="lr-badge">British</span></span></span>
+        </button>
+        <button class="lr-hear" aria-label="Hear Dad"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <svg class="lr-i chev" aria-hidden="true"><use href="#i-down"/></svg>
+      </div>
+    </div>
+    <div>
+      <div class="pop-label"><label for="sp3">Speed</label><output for="sp3">0.8× · A bit slow</output></div>
+      <div class="speed">
+        <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-minus"/></svg>Slower</button>
+        <input id="sp3" class="lr-slider" type="range" min="0.5" max="2" step="0.1" value="0.8" style="--fill:20%">
+        <button class="lr-btn lr-btn--sm">Faster<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
+    <div class="pop-row">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-globe"/></svg>
+      <label for="lang3" style="font-weight:500;white-space:nowrap">Read in</label>
+      <select id="lang3" class="lr-select lr-grow"><option>Español</option></select>
+    </div>
+    <div class="site">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg>
+      <span class="lr-grow" id="site3">Always use this voice on <b>bbc.co.uk</b></span>
+      <button class="lr-switch" role="switch" aria-checked="true" aria-labelledby="site3"></button>
+    </div>
+  </main>
+</section>
+
+<!-- =====================================================
+     4. CAN'T REACH THE READER (error, with a way out)
+     ===================================================== -->
+<section>
+  <p class="mock-label">4 · Lantern is not running</p>
+  <main class="pop">
+    <header class="pop-head">
+      <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+      <button class="lr-btn lr-btn--ghost lr-btn--sm"><svg class="lr-i" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
+    </header>
+    <div class="lr-notice lr-notice--warn" role="alert">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-warn"/></svg>
+      <div class="lr-stack lr-grow">
+        <div><b>Lantern is asleep</b>Open the Lantern app on this computer, then try again.</div>
+        <div class="lr-row">
+          <button class="lr-btn lr-btn--primary lr-btn--sm">Try again</button>
+          <button class="lr-btn lr-btn--sm lr-btn--ghost"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Hear help</button>
+        </div>
+      </div>
+    </div>
+    <div class="pop-play">
+      <button class="lr-btn lr-btn--primary lr-btn--lg" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+      <button class="lr-btn lr-btn--lg" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+    <div>
+      <div class="pop-label"><span>Voice</span></div>
+      <div class="voicebox">
+        <button class="voicebox-main" aria-haspopup="dialog">
+          <span class="voice-meta"><span class="voice-name">Brittany</span>
+            <span class="lr-badges"><span class="lr-badge">Female</span><span class="lr-badge">American</span><span class="lr-badge">Bright</span></span></span>
+        </button>
+        <button class="lr-hear" aria-label="Hear Brittany" disabled style="opacity:.45"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <svg class="lr-i chev" aria-hidden="true"><use href="#i-down"/></svg>
+      </div>
+    </div>
+    <div>
+      <div class="pop-label"><label for="sp4">Speed</label><output for="sp4">1× · Normal</output></div>
+      <div class="speed">
+        <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-minus"/></svg>Slower</button>
+        <input id="sp4" class="lr-slider" type="range" min="0.5" max="2" step="0.1" value="1" style="--fill:33%">
+        <button class="lr-btn lr-btn--sm">Faster<svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
+  </main>
+</section>
+
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

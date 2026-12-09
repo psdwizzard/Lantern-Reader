@@ -1,0 +1,172 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #DEE1E6; font-family: "Lato", sans-serif; }
+    #pg-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+    /* ── Browser chrome ─────────────────────────────── */
+    #pg-tabs { position: absolute; left: 0; top: 0; width: 1920px; height: 66px; background: #DEE1E6; }
+    #pg-tab { position: absolute; left: 24px; top: 12px; width: 420px; height: 54px; background: #fff;
+      border-radius: 14px 14px 0 0; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+      font: 500 22px "Inter", sans-serif; color: #1C2422; }
+    #pg-tab .fav { width: 26px; height: 26px; border-radius: 7px; background: #2F6B3A; color: #fff;
+      font: 700 16px "Poppins", sans-serif; display: flex; align-items: center; justify-content: center; }
+    #pg-tab .ttl { flex: 1; white-space: nowrap; overflow: hidden; }
+    #pg-spk { width: 26px; height: 26px; opacity: 0; }
+    #pg-toolbar { position: absolute; left: 0; top: 66px; width: 1920px; height: 76px; background: #fff;
+      border-bottom: 1px solid #D5D8DC; }
+    #pg-nav { position: absolute; left: 30px; top: 22px; display: flex; gap: 26px; color: #5F6368; font: 400 30px "Inter", sans-serif; }
+    #pg-url { position: absolute; left: 210px; top: 12px; width: 1480px; height: 52px; border-radius: 26px;
+      background: #F1F3F4; display: flex; align-items: center; padding: 0 26px; gap: 14px;
+      font: 400 24px "Inter", sans-serif; color: #1C2422; }
+    #pg-url .host { color: #1C2422; } #pg-url .path { color: #6B7175; }
+    #pg-ext { position: absolute; left: 1770px; top: 16px; width: 44px; height: 44px; border-radius: 10px; }
+    #pg-ext img { width: 44px; height: 44px; display: block; }
+    #pg-menu-dots { position: absolute; left: 1846px; top: 18px; color: #5F6368; font: 700 30px "Inter", sans-serif; }
+
+    /* ── Page ───────────────────────────────────────── */
+    #pg-viewport { position: absolute; left: 0; top: 142px; width: 1920px; height: 1120px; overflow: hidden; background: #fff; }
+    #pg-page { position: absolute; left: 0; top: 0; width: 1920px; height: 1900px; }
+    .pg-abs { position: absolute; }
+    #pg-site { left: 300px; top: 34px; font: 700 34px "Poppins", sans-serif; color: #2F6B3A; letter-spacing: -0.5px; }
+    #pg-sitenav { left: 1240px; top: 42px; font: 400 26px "Lato", sans-serif; color: #5B6461; display: flex; gap: 40px; }
+    #pg-rule { left: 300px; top: 104px; width: 1460px; height: 2px; background: #E7EBE9; }
+    #pg-h1 { left: 300px; top: 150px; width: 820px; font: 700 64px/1.12 "Poppins", sans-serif; letter-spacing: -1.5px; color: #1C2422; }
+    #pg-by { left: 300px; top: 318px; font: 400 26px "Lato", sans-serif; color: #6B7175; }
+    #pg-p1 { left: 300px; top: 400px; width: 840px; font: 400 38px/58px "Lato", sans-serif; color: #1C2422; }
+    #pg-p2 { left: 300px; top: 540px; width: 800px; font: 400 34px/52px "Lato", sans-serif; color: #59615E; }
+    #pg-photo { left: 1180px; top: 150px; width: 580px; height: 324px; border-radius: 18px; object-fit: cover; }
+    .pg-line { display: inline; padding: 2px 0;
+      background-image: linear-gradient(rgba(95,212,176,.55), rgba(95,212,176,.55));
+      background-repeat: no-repeat; background-size: 0% 100%; }
+
+    #pg-ch { left: 300px; top: 985px; font: 700 40px "Poppins", sans-serif; color: #1C2422; }
+    .pg-cm { position: absolute; left: 300px; width: 980px; height: 130px; }
+    .pg-cm .bar { position: absolute; left: -26px; top: 4px; width: 6px; height: 104px; border-radius: 3px; background: #5FD4B0; transform-origin: 50% 0%; }
+    .pg-cm .av { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 32px;
+      color: #fff; font: 700 28px "Poppins", sans-serif; display: flex; align-items: center; justify-content: center; }
+    .pg-cm .nm { position: absolute; left: 90px; top: 2px; font: 700 28px "Lato", sans-serif; color: #1C2422; white-space: nowrap; }
+    .pg-cm .nm span { font-weight: 400; color: #8A918E; }
+    .pg-cm .tx { position: absolute; left: 90px; top: 48px; font: 400 36px/52px "Lato", sans-serif; color: #1C2422; white-space: nowrap; }
+    .pg-cm .tag { position: absolute; left: 470px; top: 0; display: flex; align-items: center; gap: 10px;
+      font: 700 26px "Inter", sans-serif; color: #16735F; white-space: nowrap; }
+    .pg-cm .tag svg { width: 30px; height: 30px; }
+    #pg-heard { left: 390px; top: 1580px; font: italic 400 30px "Lato", sans-serif; color: #16735F; white-space: nowrap; }
+    #pg-reply { left: 300px; top: 1660px; width: 980px; height: 76px; border-radius: 14px; border: 2px solid #E2E6E4;
+      font: 400 28px "Lato", sans-serif; color: #6A716E; padding: 20px 24px; }
+
+    /* ── Context menu ───────────────────────────────── */
+    #pg-ctx { position: absolute; left: 878px; top: 668px; width: 400px; background: #fff; border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); padding: 10px 0;
+      font: 400 26px "Inter", sans-serif; color: #1C2422; transform-origin: 0% 0%; }
+    #pg-ctx .it { height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 22px; }
+    #pg-ctx .sep { height: 1px; background: #E3E5E8; margin: 8px 0; }
+    #pg-ctx .it img { width: 30px; height: 30px; }
+    #pg-ctx-hi { position: absolute; left: 0; top: 144px; width: 400px; height: 52px; background: #E8F3EF; }
+
+    /*POPUP_CSS*/
+
+    /* ── Finder window ──────────────────────────────── */
+    #pg-finder { position: absolute; left: 120px; top: 230px; width: 820px; height: 560px; background: #FBFBFB;
+      border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.1); overflow: hidden;
+      font: 400 28px "Inter", sans-serif; color: #1C2422; }
+    #pg-finder .bar { height: 70px; background: #ECECEC; border-bottom: 1px solid #DADADA; display: flex; align-items: center; padding: 0 22px; gap: 12px; }
+    #pg-finder .dot { width: 18px; height: 18px; border-radius: 9px; }
+    #pg-finder .bar b { margin-left: 24px; font: 600 28px "Inter", sans-serif; }
+    #pg-finder .hd { height: 46px; display: flex; align-items: center; padding: 0 28px; font: 600 20px "Inter", sans-serif; color: #8A8F94; border-bottom: 1px solid #EEE; }
+    #pg-finder .rows { position: absolute; left: 0; top: 116px; width: 100%; }
+    .pg-row { height: 62px; display: flex; align-items: center; gap: 18px; padding: 0 28px; }
+    
+    .pg-wav { width: 30px; height: 36px; border-radius: 4px; background: #fff; border: 2px solid #B8C2C9; position: relative; }
+    .pg-wav::after { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 4px; background: #5FD4B0; border-radius: 2px; box-shadow: 0 7px 0 #5FD4B0; }
+    #pg-newrow { position: absolute; left: 0; top: 62px; width: 100%; background: #E3F7EF; }
+    #pg-drag { position: absolute; left: 1000px; top: 900px; display: flex; align-items: center; gap: 14px;
+      font: 600 28px "Inter", sans-serif; color: #1C2422; background: rgba(255,255,255,.92); padding: 12px 18px; border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+
+    /* ── Key caps + cursor ──────────────────────────── */
+    #pg-keys { position: absolute; left: 0; top: 0; display: flex; gap: 10px; }
+    #pg-keys span { font: 600 28px "Inter", sans-serif; color: #fff; background: #1C2422; border-radius: 10px;
+      padding: 10px 16px; box-shadow: 0 4px 0 #000; }
+    #pg-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 64px; z-index: 50; }
+    #pg-cursor svg { width: 46px; height: 64px; display: block; }
+  </style>
+
+  <div id="root" data-composition-id="page" data-width="1920" data-height="1080">
+   <div id="pg-cam">
+    <!-- Browser chrome -->
+    <div id="pg-tabs">
+      <div id="pg-tab"><div class="fav">G</div><div class="ttl">How to grow tomatoes…</div>
+        <svg id="pg-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3C4043"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#3C4043" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div id="pg-toolbar">
+      <div id="pg-nav"><span>←</span><span>→</span><span>↻</span></div>
+      <div id="pg-url"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#5F6368" stroke-width="2.4" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2" fill="#5F6368"/></svg><span class="host">gardennotes.blog</span><span class="path">/balcony-tomatoes</span></div>
+      <div id="pg-ext"><img src="assets/icon128.png" alt="Pocket Read Aloud"></div>
+      <div id="pg-menu-dots">⋮</div>
+    </div>
+
+    <!-- Page -->
+    <div id="pg-viewport">
+      <div id="pg-page">
+        <div id="pg-site" class="pg-abs">Garden Notes</div>
+        <div id="pg-sitenav" class="pg-abs"><span>Herbs</span><span>Veggies</span><span>Indoor</span></div>
+        <div id="pg-rule" class="pg-abs"></div>
+        <div id="pg-h1" class="pg-abs">How to grow tomatoes on a balcony</div>
+        <div id="pg-by" class="pg-abs">Garden Notes team · 6 min read</div>
+        <img id="pg-photo" class="pg-abs" src="assets/tomato-2.png" alt="">
+        <div id="pg-p1" class="pg-abs"><span id="pg-l1" class="pg-line">Tomatoes want six hours of sun, and soil</span><br><span id="pg-l2" class="pg-line">that dries out between waterings.</span></div>
+        <div id="pg-p2" class="pg-abs">Water at the base, never the leaves, and stake them early so the stems stay strong.</div>
+
+        <div id="pg-ch" class="pg-abs">4 Comments</div>
+        <div id="pg-c1" class="pg-cm" style="top:1070px">
+          <div id="pg-c1-bar" class="bar"></div>
+          <div class="av" style="background:#B4622F">J</div>
+          <div class="nm">jen_grows <span>· 2h</span></div>
+          <div id="pg-c1-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 1</div>
+          <div class="tx"><span id="pg-c1-l" class="pg-line">Moved mine to the sunny balcony. They're thriving!</span></div>
+        </div>
+        <div id="pg-c2" class="pg-cm" style="top:1220px">
+          <div id="pg-c2-bar" class="bar"></div>
+          <div class="av" style="background:#3F64B8">M</div>
+          <div class="nm">marco.p <span>· 1h</span></div>
+          <div id="pg-c2-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 5</div>
+          <div class="tx"><span id="pg-c2-l" class="pg-line">Snip off the side shoots and the fruit grows bigger.</span></div>
+        </div>
+        <div id="pg-c3" class="pg-cm" style="top:1370px">
+          <div id="pg-c3-bar" class="bar"></div>
+          <div class="av" style="background:#8A4EA3">S</div>
+          <div class="nm">sunnyplot <span>· 40m</span></div>
+          <div id="pg-c3-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 4</div>
+          <div class="tx"><span id="pg-c3-l" class="pg-line">Oh, that's great. Maybe I should try that with my basil.</span></div>
+        </div>
+        <div id="pg-c4" class="pg-cm" style="top:1520px">
+          <div id="pg-c4-bar" class="bar"></div>
+          <div class="av" style="background:#2F7D6B">D</div>
+          <div class="nm">dana.k <span>· 5m</span></div>
+          <div id="pg-c4-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 2</div>
+          <div class="tx"><span id="pg-c4-l" class="pg-line">Just tried this. Best tomatoes I've ever grown.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context menu -->
+    <div id="pg-ctx" data-layout-allow-overlap>
+      <div id="pg-ctx-hi"></div>
+      <div class="it" style="position:relative">Copy</div>
+      <div class="it" style="position:relative">Print…</div>
+      <div class="sep"></div>
+      <div class="it" style="position:relative"><img src="assets/icon128.png" alt="">Pocket Read Aloud</div>
+    </div>
+
+    <!--POPUPS-->
+
+
+    <div id="pg-keys"><span>Ctrl</span><span>Shift</span><span>S</span></div>
+
+    <div id="pg-cursor"><svg viewBox="0 0 23 32"><path d="M1.5 1.5v24.2l6-5.7 3.9 9.2 4.2-1.8-3.9-9h8.2z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>
+     </div>
+  </div>
+
+  <script>/*SCRIPT*/</script>
+</template>

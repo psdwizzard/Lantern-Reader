@@ -1,8 +1,16 @@
 // Fallback player, used only when the offscreen document cannot play audio
 // (older Chromium). Clips for one read arrive in order and play back to back;
 // the next clip is created (and starts buffering) as soon as it arrives.
-let tabPlayer = null;                  // { readId, queue, current, streamEnded }
+// Speed keeps the pitch (preservesPitch) and can change mid-read (setSpeed).
+let tabPlayer = null;                  // { readId, queue, current, streamEnded, paused }
 const tabStoppedReads = new Set();
+let tabSpeed = 1.0;
+
+function applyTabSpeed(audio) {
+    audio.preservesPitch = true;
+    audio.defaultPlaybackRate = tabSpeed;
+    audio.playbackRate = tabSpeed;
+}
 
 function notifyPlayback(readId, event, extra) {
     try {
@@ -34,7 +42,7 @@ function stopTabPlayer() {
 }
 
 function playNextTabClip(player) {
-    if (tabPlayer !== player) {
+    if (tabPlayer !== player || player.paused) {
         return;
     }
     const clip = player.queue.shift();
@@ -55,27 +63,39 @@ function playNextTabClip(player) {
     };
     clip.audio.onended = advance;
     clip.audio.onerror = event => {
-        console.error('[Pocket] Error playing audio chunk:', event);
+        console.error('[Lantern] Error playing audio chunk:', event);
         advance();
     };
-    notifyPlayback(player.readId, 'clipStarted', { index: clip.index });
-    clip.audio.play().catch(error => {
-        console.error('[Pocket] Error starting audio playback:', error);
+    applyTabSpeed(clip.audio);
+    clip.audio.play().then(() => {
+        if (tabPlayer !== player || player.current !== clip) return;
+        const seconds = Number.isFinite(clip.audio.duration) ? clip.audio.duration : null;
+        notifyPlayback(player.readId, 'clipStarted', {
+            index: clip.index,
+            duration: seconds ? seconds / tabSpeed : undefined,
+            speech: seconds || undefined,
+            head: 0,
+            speed: tabSpeed
+        });
+    }, error => {
+        if (player.paused) return;
+        console.error('[Lantern] Error starting audio playback:', error);
         advance();
     });
 }
 
 function enqueueTabClip(message) {
     if (tabStoppedReads.has(message.readId)) {
-        return { ok: false, error: 'Read was stopped' };
+        return { ok: false, stopped: true, error: 'Read was stopped' };
     }
     if (!tabPlayer || tabPlayer.readId !== message.readId) {
         stopTabPlayer();
-        tabPlayer = { readId: message.readId, queue: [], current: null, streamEnded: false };
+        tabPlayer = { readId: message.readId, queue: [], current: null, streamEnded: false, paused: !!message.paused };
     }
+    if (typeof message.speed === 'number' && message.speed > 0) tabSpeed = message.speed;
     const audio = new Audio(message.audioUrl);
     audio.preload = 'auto';
-    audio.playbackRate = message.speed || 1.0;
+    applyTabSpeed(audio);
     tabPlayer.queue.push({ audio, index: message.index });
     if (!tabPlayer.current) {
         playNextTabClip(tabPlayer);
@@ -83,11 +103,40 @@ function enqueueTabClip(message) {
     return { ok: true };
 }
 
-// Read the clipboard from within the page context. Google Docs paints its
-// text on a <canvas>, so window.getSelection() is empty there; the only way
-// to recover the user's selection is what they copied with Ctrl+C. The
-// "clipboardRead" permission lets execCommand('paste') work without a direct
-// user gesture, so this succeeds even when triggered from the context menu.
+function setTabSpeed(value) {
+    const speed = Number(value);
+    if (!Number.isFinite(speed) || speed <= 0) return;
+    tabSpeed = Math.min(2, Math.max(0.5, speed));
+    if (!tabPlayer) return;
+    if (tabPlayer.current) applyTabSpeed(tabPlayer.current.audio);
+    tabPlayer.queue.forEach(clip => applyTabSpeed(clip.audio));
+}
+
+function pauseTabPlayer() {
+    if (!tabPlayer) return;
+    tabPlayer.paused = true;
+    if (tabPlayer.current) tabPlayer.current.audio.pause();
+}
+
+function resumeTabPlayer() {
+    if (!tabPlayer) return;
+    tabPlayer.paused = false;
+    if (tabPlayer.current) {
+        applyTabSpeed(tabPlayer.current.audio);
+        tabPlayer.current.audio.play().catch(error => console.error('[Lantern] Could not resume:', error));
+    } else {
+        playNextTabClip(tabPlayer);
+    }
+}
+
+// Clipboard fallback for Google Docs ONLY. Lantern normally reads the copied
+// text in its own offscreen document; this page-side copy is used only if that
+// fails, and only on docs.google.com, because a page can watch a textarea it
+// hosts. Google Docs paints its text on a <canvas>, so window.getSelection()
+// is empty there; the only way to recover the user's selection is what they
+// copied with Ctrl+C.
+const ON_GOOGLE_DOCS = location.hostname === 'docs.google.com';
+
 function readClipboardText() {
     const textarea = document.createElement('textarea');
     textarea.style.position = 'fixed';
@@ -106,7 +155,7 @@ function readClipboardText() {
             text = textarea.value;
         }
     } catch (error) {
-        console.error('[Pocket] Clipboard read failed:', error);
+        console.error('[Lantern] Clipboard read failed:', error);
     }
 
     document.body.removeChild(textarea);
@@ -139,7 +188,7 @@ function writeClipboardText(text) {
     try {
         ok = document.execCommand('copy');
     } catch (error) {
-        console.error('[Pocket] Clipboard write failed:', error);
+        console.error('[Lantern] Clipboard write failed:', error);
     }
 
     document.body.removeChild(textarea);
@@ -153,23 +202,29 @@ function writeClipboardText(text) {
 // Listen for messages from the background script
 chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
     if (message.action === "readClipboardText") {
-        // Used by the Google Docs context-menu item and the debugger-based
-        // Play flow (to snapshot and later re-read the clipboard).
-        sendResponse({ text: readClipboardText() });
+        // Google Docs only (fallback when the offscreen document cannot).
+        sendResponse({ text: ON_GOOGLE_DOCS ? readClipboardText() : '' });
         return; // synchronous response
     }
 
     if (message.action === "writeClipboardText") {
-        // Restores the user's original clipboard after the debugger copy.
-        sendResponse({ ok: writeClipboardText(message.text || '') });
+        // Google Docs only: restores the user's clipboard after the debugger copy.
+        sendResponse({ ok: ON_GOOGLE_DOCS ? writeClipboardText(message.text || '') : false });
         return; // synchronous response
     }
 
     if (message.action === "getReadableText") {
-        // Used by the keyboard shortcut: prefer a real DOM selection, and fall
-        // back to the clipboard (e.g. inside Google Docs) when there is none.
+        // Used by the keyboard shortcut and the popup: a real DOM selection
+        // (kept by onpage.js so it can be lit up while it is read). Never the
+        // clipboard: in Google Docs the background reads the copied text itself.
+        const captured = self.LanternOnPage ? self.LanternOnPage.captureSelection() : null;
+        if (captured && captured.text.trim()) {
+            sendResponse(captured);
+            return;
+        }
         const selection = window.getSelection().toString().trim();
-        sendResponse({ text: selection || readClipboardText() });
+        const reading = !selection && self.LanternOnPage ? self.LanternOnPage.capturedWhileReading() : null;
+        sendResponse(reading || { text: selection });
         return; // synchronous response
     }
 
@@ -190,13 +245,32 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
     }
 
     if (message.action === "stopAudio") {
-        stopTabPlayer();
+        // `keep`: a read that started after this stop was sent stays.
+        if (!(message.keep && tabPlayer && tabPlayer.readId === message.keep)) stopTabPlayer();
         sendResponse({ ok: true });
         return; // synchronous response
     }
 
     if (message.action === "getPlaybackStatus") {
-        sendResponse({ ok: true, playing: !!tabPlayer });
+        sendResponse({ ok: true, playing: !!tabPlayer, paused: !!(tabPlayer && tabPlayer.paused) });
+        return; // synchronous response
+    }
+
+    if (message.action === "setSpeed") {
+        setTabSpeed(message.speed);
+        sendResponse({ ok: true });
+        return; // synchronous response
+    }
+
+    if (message.action === "pauseAudio") {
+        pauseTabPlayer();
+        sendResponse({ ok: true });
+        return; // synchronous response
+    }
+
+    if (message.action === "resumeAudio") {
+        resumeTabPlayer();
+        sendResponse({ ok: true });
         return; // synchronous response
     }
 });

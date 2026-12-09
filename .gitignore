@@ -17,3 +17,18 @@ local.env
 
 # Personal voice sets (playlists)
 extension/voiceSets.local.json
+
+# Promo reel: generated media stays local (voice clips are cloned audio)
+promo/reel/renders/
+promo/reel/assets/vo/
+promo/reel/assets/music/
+promo/reel/.hyperframes/
+promo/reel/node_modules/
+promo/assets/
+server.log
+
+dist/
+
+# Media that stays local: the reel has cloned-voice audio, and the sound-effect licences aren't checked
+website/assets/reel.mp4
+promo/reel/assets/sfx/

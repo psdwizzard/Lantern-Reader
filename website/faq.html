@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en-US" data-theme="dark" data-font="lexend" data-size="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions and answers. Lantern Reader</title>
+<meta name="description" content="Plain answers about Lantern Reader: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
+<meta name="theme-color" content="#0E141B">
+<meta property="og:title" content="Questions and answers. Lantern Reader">
+<meta property="og:description" content="Plain answers about Lantern Reader: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lanternreader.net/faq.html">
+<meta property="og:image" content="https://lanternreader.net/assets/img/og.png">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<!-- No analytics. No trackers. No cookies. Nothing on this site is loaded from another server. -->
+<script>
+/* Runs first so the page never flashes the wrong colors, letters or size. */
+(function () {
+  var d = document.documentElement;
+  d.className += ' js';
+  try {
+    var t = localStorage.getItem('lantern-theme'); if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+    var f = localStorage.getItem('lantern-font'); if (f === 'dyslexic' || f === 'lexend') d.setAttribute('data-font', f);
+    var s = localStorage.getItem('lantern-size'); if (/^[0-3]$/.test(s)) d.setAttribute('data-size', s);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1.5"/><path d="M3 5h18M3 19h18" opacity=".4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-dict" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.8"/><path d="M2.5 18.5h19"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/><path d="M12 11v4.5M10 13.8l2 2 2-2"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9.5 4.5h5v3a2 2 0 1 0 4 0h1v6h-1.5a2 2 0 1 0 0 4H19.5v2h-15v-6h1.5a2 2 0 1 0 0-4H4.5v-5z"/></symbol>
+  <symbol id="lr-mark" viewBox="14 4 36 54"><path d="M23 15a9 9 0 0 1 18 0" fill="none" stroke="#F0A93A" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="15" width="24" height="6" rx="3" fill="#F0A93A"/><rect x="18" y="23" width="28" height="26" rx="9" fill="#FFD68F"/><path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#1A1206"/><rect x="21" y="51" width="22" height="5" rx="2.5" fill="#F0A93A"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg aria-hidden="true"><use href="#lr-mark"/></svg>
+      <span>Lantern Reader</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html#what">What it does</a></li>
+        <li><a href="index.html#why-free">Why it is free</a></li>
+        <li><a href="index.html#install">How to install</a></li>
+        <li><a href="index.html#privacy">Privacy</a></li>
+        <li><a href="faq.html" aria-current="page">Questions</a></li>
+      </ul>
+    </nav>
+    <div class="tools js-only">
+      <button class="iconbtn listen-btn" type="button" data-listen hidden aria-pressed="false" aria-label="Listen to this page">
+        <svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span class="short">Listen</span><span class="long" data-listen-label data-idle="Listen to this page">Listen to this page</span>
+      </button>
+      <button class="iconbtn" type="button" id="opts-btn" aria-expanded="false" aria-controls="opts" aria-label="Reading options: letters, text size and colors">
+        <span class="aa-glyph" aria-hidden="true">Aa</span>
+      </button>
+      <button class="iconbtn theme-btn" type="button" data-toggle-theme aria-label="Switch to light colors">
+        <svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <div class="opts" id="opts" hidden role="group" aria-label="Reading options">
+        <div class="opts-group">
+          <span class="opts-label" id="lab-font">Letters</span>
+          <div class="seg seg--stack" role="group" aria-labelledby="lab-font">
+            <button type="button" class="f-lexend" data-set-font="lexend" aria-pressed="true"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>Lexend</button>
+            <button type="button" class="f-dys" data-set-font="dyslexic" aria-pressed="false"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>OpenDyslexic</button>
+          </div>
+        </div>
+        <div class="opts-group">
+          <span class="opts-label" id="lab-size">Text size</span>
+          <div class="sizer" role="group" aria-labelledby="lab-size">
+            <button type="button" class="small" data-size-step="-1" aria-label="Smaller text">A</button>
+            <output data-size-out aria-live="polite">Normal</output>
+            <button type="button" class="big" data-size-step="1" aria-label="Bigger text">A</button>
+          </div>
+        </div>
+        <div class="opts-group">
+          <span class="opts-label" id="lab-theme">Colors</span>
+          <div class="seg" role="group" aria-labelledby="lab-theme">
+            <button type="button" data-set-theme="dark" aria-pressed="true"><svg class="i i--sm" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+            <button type="button" data-set-theme="light" aria-pressed="false"><svg class="i i--sm" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Questions and answers</p>
+      <h1>Good questions, plain answers</h1>
+      <p class="lead">Short words. No small print. If something is still not clear, that is our fault, not yours.</p>
+      <p class="hero-listen js-only">
+        <button class="btn" type="button" data-listen hidden aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span data-listen-label data-idle="Listen to this page">Listen to this page</span></button>
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap faq-layout">
+    <nav class="toc" aria-label="Questions on this page" data-noread>
+      <h2>Jump to a question</h2>
+      <ul>
+        <li><a href="#free">Is it really free?</a></li>
+        <li><a href="#private">Is my reading private?</a></li>
+        <li><a href="#computers">What computers does it work on?</a></li>
+        <li><a href="#internet">Does it need the internet?</a></li>
+        <li><a href="#own-server">Can I run Lantern on another computer in my house?</a></li>
+        <li><a href="#own-voice">Can I use my own voice?</a></li>
+        <li><a href="#consent">How do I add a voice safely?</a></li>
+        <li><a href="#hugging-face">Why do I need a Hugging Face account?</a></li>
+        <li><a href="#languages">Which languages can it read?</a></li>
+        <li><a href="#credits">Who made the voices and models?</a></li>
+        <li><a href="#open-source">Is it open source?</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <section class="qa" id="free">
+        <h2>Is it really free?</h2>
+        <p class="short">Yes. Free forever.</p>
+        <p>There is no paid version. No trial that runs out. No ads. You never type in a card number.</p>
+        <p>It is free because the person who made it could not read until he was twelve, and his family could not afford help. <a href="index.html#why-free">Read the story</a>.</p>
+      </section>
+
+      <section class="qa" id="private">
+        <h2>Is my reading private?</h2>
+        <p class="short">Yes. It happens on your computer.</p>
+        <p>The words you read go from your browser to the Lantern app on the same computer. They never go to us.</p>
+        <p>Nothing leaves your computer unless you choose to use <a href="#own-server">your own server</a>.</p>
+        <ul class="dots">
+          <li>No Lantern account.</li>
+          <li>No tracking of what you read.</li>
+          <li>Voices you add stay on your computer.</li>
+        </ul>
+        <p>This website is the same. It has no cookies, no analytics and no trackers.</p>
+      </section>
+
+      <section class="qa" id="computers">
+        <h2>What computers does it work on?</h2>
+        <p class="short">Mac (Apple silicon) and Windows. The one-click apps are coming soon.</p>
+        <p>You also need one of these web browsers: Chrome, Edge or Brave. They are all free.</p>
+        <p>It needs about 1.5 GB of free space for English, and more for each extra language.</p>
+        <p>It does not work on phones, tablets or Chromebooks yet. Linux and older Intel Macs can run it from <a href="https://github.com/psdwizzard/Lantern-Reader" rel="noopener">GitHub</a> with some setup. If you can help us test on those, <a href="https://github.com/psdwizzard/Lantern-Reader/issues" rel="noopener">tell us on GitHub</a>.</p>
+      </section>
+
+      <section class="qa" id="internet">
+        <h2>Does it need the internet?</h2>
+        <p class="short">Only to set up. Then no.</p>
+        <p>The first time you open it, Lantern downloads its voices. If you choose a new language, it downloads that language once.</p>
+        <p>After that, it reads with the internet switched off. Of course, you still need the internet to open web pages.</p>
+      </section>
+
+      <section class="qa" id="own-server">
+        <h2>Can I run Lantern on another computer in my house?</h2>
+        <p class="short">Yes. It is an advanced option called Relay.</p>
+        <p>Most people never need this. Lantern normally does the reading on the same computer you read on.</p>
+        <p>But maybe you have a faster computer at home, and a small laptop for school. With Relay, the big computer does the reading and the laptop plays the sound.</p>
+        <ul class="dots">
+          <li>The words you read are sent only to a server you run, such as your own PC.</li>
+          <li>They are never sent to us. We do not have a server for your words.</li>
+          <li>Relay is off unless you turn it on and type in your own address.</li>
+        </ul>
+        <p>Setting it up takes some technical skill. A person who is good with computers can help. <a href="https://github.com/psdwizzard/Lantern-Reader" rel="noopener">The guide is on GitHub</a>.</p>
+      </section>
+
+      <section class="qa" id="own-voice">
+        <h2>Can I use my own voice?</h2>
+        <p class="short">Yes. It takes about 30 seconds.</p>
+        <p>Press &ldquo;Add a voice&rdquo;. Lantern shows you a few short lines. Read them out loud. It can read each line to you first, so you only need to say it back.</p>
+        <p>You can also use a recording you already have. One person talking, in a quiet room, works best.</p>
+        <p>Copying a voice needs one extra free step the first time. <a href="#hugging-face">Here is why</a>.</p>
+      </section>
+
+      <section class="qa" id="consent">
+        <h2>How do I add a voice safely?</h2>
+        <p class="short">Ask first. Every time.</p>
+        <p>A voice belongs to the person who owns it. Before you add someone&rsquo;s voice:</p>
+        <ul class="dots">
+          <li>Ask them, and wait for a clear yes.</li>
+          <li>Tell them what it is for: helping you, or your child, to read.</li>
+          <li>If they change their mind, delete the voice. It takes one tap.</li>
+        </ul>
+        <p>Never use a voice to trick someone, or to pretend to be that person. Lantern asks you to check a box to say you have permission before it saves a voice.</p>
+        <p>For a child&rsquo;s voice, a parent or guardian should say yes.</p>
+      </section>
+
+      <section class="qa" id="hugging-face">
+        <h2>Why do I need a Hugging Face account?</h2>
+        <p class="short">Only to copy a voice. It is free, and the installer helps you.</p>
+        <p>The part of Lantern that can copy a voice was made by a research lab called Kyutai. They share it on a website called Hugging Face. Think of it as a library for this kind of software.</p>
+        <p>Kyutai asks everyone to agree to their rules before downloading it. The rules are fair:</p>
+        <ul class="dots">
+          <li>Only copy a voice when that person has said yes.</li>
+          <li>Never use a voice to trick people or to pretend to be someone.</li>
+        </ul>
+        <p>To say yes to the rules, you need a free Hugging Face account. Here is what happens:</p>
+        <ol class="hf-steps">
+          <li><span>The installer opens the Hugging Face page for you.</span></li>
+          <li><span>You make a free account, or sign in if you have one.</span></li>
+          <li><span>You press &ldquo;Agree&rdquo; on Kyutai&rsquo;s rules.</span></li>
+          <li><span>Lantern downloads the voice part. You only do this once.</span></li>
+        </ol>
+        <p>We never see your password. You type it on the Hugging Face website, not into Lantern.</p>
+        <p>Not ready for this step? That is fine. The starter voices work even before you do it. You can come back to it later.</p>
+      </section>
+
+      <section class="qa" id="languages">
+        <h2>Which languages can it read?</h2>
+        <p class="short">Seven, so far.</p>
+        <p>English, Spanish, French, German, Italian, Portuguese and Dutch.</p>
+        <p>Lantern can also change a page from one of these languages into another, then read it aloud. This happens on your computer too.</p>
+      </section>
+
+      <section class="qa" id="credits">
+        <h2>Who made the voices and models?</h2>
+        <p class="short">Generous people who share their work. Thank you to all of them.</p>
+        <p>Lantern Reader stands on the work of others. Each piece has a license, which is the set of rules for sharing it.</p>
+        <ul class="credits">
+          <li><b>Speech: Kyutai Pocket TTS</b><span>The model that turns words into a natural voice. License: CC-BY-4.0.</span></li>
+          <li><b>Translation: Helsinki-NLP opus-mt</b><span>The models that change one language into another. Licenses: Apache-2.0 and CC-BY-4.0.</span></li>
+          <li><b>Starter voices: VCTK</b><span>A set of recorded voices from the University of Edinburgh. License: CC-BY-4.0.</span></li>
+          <li><b>Starter voices: Voice-Zero and the Voice Donation Project</b><span>Voices given freely by their owners. License: CC0.</span></li>
+          <li><b>Starter voice: Alba MacKenna</b><span>License: CC-BY-4.0.</span></li>
+          <li><b>Fonts: OpenDyslexic, Lexend and Atkinson Hyperlegible</b><span>Letters designed to be easier to read. License: SIL Open Font License.</span></li>
+          <li><b>Clean page: Mozilla Readability</b><span>Finds the main story on a busy page. License: Apache-2.0.</span></li>
+        </ul>
+      </section>
+
+      <section class="qa" id="open-source">
+        <h2>Is it open source?</h2>
+        <p class="short">Yes. MIT license.</p>
+        <p>&ldquo;Open source&rdquo; means anyone can look at how Lantern Reader is built. Nothing is hidden. People who know about software can check that it does what we say.</p>
+        <p>For developers: <a href="https://github.com/psdwizzard/Lantern-Reader" rel="noopener">the source code is on GitHub</a>.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#lr-mark"/></svg><span>Lantern Reader</span></a>
+        <p>Light the way to reading. A free, private read-aloud tool for people who find reading hard.</p>
+        <p class="made"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Made with care for every reader.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Find your way</h2>
+        <ul>
+          <li><a href="index.html#what">What it does</a></li>
+          <li><a href="index.html#why-free">Why it is free</a></li>
+          <li><a href="index.html#install">How to install</a></li>
+          <li><a href="index.html#privacy">Privacy</a></li>
+          <li><a href="faq.html">Questions and answers</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Thanks and credits</h2>
+        <ul>
+          <li><a href="faq.html#credits">Who made the voices and models</a></li>
+          <li><a href="faq.html#hugging-face">Why a Hugging Face account?</a></li>
+          <li><a href="faq.html#open-source">Open source (MIT license)</a></li>
+          <li><a href="https://github.com/psdwizzard/Lantern-Reader" rel="noopener">For developers: source code on GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>Lantern Reader is free, open source software under the MIT license. Speech by Kyutai Pocket TTS (CC-BY-4.0). Translation by Helsinki-NLP opus-mt (Apache-2.0 and CC-BY-4.0). Starter voices from VCTK (CC-BY-4.0), Voice-Zero and the Voice Donation Project (CC0), and Alba MacKenna (CC-BY-4.0). Lexend and OpenDyslexic fonts under the SIL Open Font License.</p>
+      <p>This website uses no cookies, no analytics and no trackers.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="player" id="player" hidden role="region" aria-label="Listening to this page">
+  <div class="mini" role="toolbar" aria-label="Listening controls">
+    <button class="mini-b" type="button" id="player-back"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span>Back</span></button>
+    <button class="mini-b mini-b--main" type="button" id="player-toggle"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+    <button class="mini-b" type="button" id="player-stop"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+    <span class="mini-sep" aria-hidden="true"></span>
+    <button class="mini-b" type="button" id="player-slower" aria-label="Slower"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <span class="mini-speed" id="player-speed" aria-live="polite">1&times;</span>
+    <button class="mini-b" type="button" id="player-faster" aria-label="Faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+  <p class="player-note">This is your browser&rsquo;s own voice. Lantern Reader sounds far more natural.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

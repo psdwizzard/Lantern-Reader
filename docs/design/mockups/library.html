@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Reader — Voice Library</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.lib { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--lr-6); padding: var(--lr-6); max-width: 1440px; margin: 0 auto; align-items: start; }
+@media (max-width: 980px) { .lib { grid-template-columns: 1fr; padding: var(--lr-4); } .panel { position: static; max-height: none; } }
+.tools { display: grid; gap: var(--lr-4); margin-bottom: var(--lr-5); }
+.tools-row { display: flex; gap: var(--lr-3); flex-wrap: wrap; align-items: center; }
+.tools-row .lr-search { flex: 1; min-width: 220px; }
+.chip-group { display: flex; align-items: center; gap: var(--lr-2); flex-wrap: wrap; }
+.chip-group > span { font-size: var(--lr-text-sm); color: var(--lr-text-2); min-width: 64px; }
+.count { font-size: var(--lr-text-sm); color: var(--lr-text-2); margin: var(--lr-5) 0 var(--lr-3); font-weight: var(--lr-weight-medium); }
+
+/* ---------- Voice card ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--lr-4); }
+.vcard { position: relative; display: grid; align-content: start; gap: var(--lr-3); padding: var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: var(--lr-border-w) solid var(--lr-border); box-shadow: var(--lr-shadow-1); transition: transform var(--lr-base) var(--lr-ease), border-color var(--lr-base) var(--lr-ease), box-shadow var(--lr-base) var(--lr-ease); }
+.vcard:hover { border-color: var(--lr-border-strong); transform: translateY(-2px); box-shadow: var(--lr-shadow-2); }
+.vcard[aria-current="true"] { border-color: var(--lr-accent-text); box-shadow: var(--lr-glow); }
+.vcard-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.vcard-top .lr-iconbtn { margin: -6px -6px 0 0; position: relative; z-index: 1; }
+.vcard-top .lr-hear { position: relative; z-index: 1; }
+.vcard-name { font-size: var(--lr-text-xl); font-weight: var(--lr-weight-bold); line-height: 1.2; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.vcard-name::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* whole card selects; ▶ and ★ sit above */
+.vcard-name:focus-visible { outline: none; } .vcard:has(.vcard-name:focus-visible) { outline: 3px solid var(--lr-focus); outline-offset: 2px; }
+.vcard--add { place-items: center; align-content: center; text-align: center; border-style: dashed; border-color: var(--lr-border-strong); background: transparent; color: var(--lr-text); cursor: pointer; min-height: 190px; font-size: var(--lr-text-lg); font-weight: var(--lr-weight-medium); text-decoration: none; }
+.vcard--add .plus { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lr-accent); color: var(--lr-on-accent); box-shadow: var(--lr-glow); }
+.vcard--busy { opacity: 0.75; }
+.wave { display: flex; align-items: center; gap: 3px; height: 24px; color: var(--lr-accent-text); }
+.wave i { flex: 1; max-width: 5px; border-radius: 3px; background: currentColor; height: 30%; animation: wave 1s ease-in-out infinite alternate; }
+.wave i:nth-child(2n) { height: 80%; animation-delay: -0.4s; } .wave i:nth-child(3n) { height: 55%; animation-delay: -0.7s; } .wave i:nth-child(5n) { height: 100%; animation-delay: -0.2s; }
+@keyframes wave { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+
+/* ---------- Side panel: edit a voice ---------- */
+.panel { position: sticky; top: 88px; display: flex; flex-direction: column; max-height: calc(100vh - 112px); overflow: hidden; }
+.panel-head { padding: var(--lr-5); border-bottom: 1px solid var(--lr-border); }
+.panel-body { display: grid; gap: var(--lr-5); padding: var(--lr-5); overflow-y: auto; flex: 1; }
+.panel-head { display: flex; align-items: center; gap: var(--lr-4); }
+.panel-head h2 { font-size: var(--lr-text-2xl); }
+.saved { display: inline-flex; align-items: center; gap: 4px; color: var(--lr-ok); font-size: var(--lr-text-sm); }
+.panel-foot { display: grid; grid-template-columns: 1fr auto; gap: var(--lr-3); padding: var(--lr-4) var(--lr-5); border-top: 1px solid var(--lr-border); background: var(--lr-surface); }
+.panel-foot p { grid-column: 1 / -1; }
+.panel .lr-chip, .panel .lr-seg > button { min-height: 40px; }
+
+.toast-dock { position: fixed; left: 50%; bottom: var(--lr-6); translate: -50% 0; z-index: 20; }
+</style>
+</head>
+<body>
+<div class="mock-bar"><b>Voice Library</b> opens in its own window. “Mum” is selected; “Andrew” is playing; “Grandpa Joe” is still getting ready; a voice was just deleted. <button class="lr-btn lr-btn--sm" data-mock-theme>Switch light / dark</button></div>
+
+<header class="lr-topbar">
+  <a class="lr-brand" href="#"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</a>
+  <h1>Voice Library</h1>
+  <div class="lr-end">
+    <div class="lr-seg" role="tablist" aria-label="Show">
+      <button role="tab" aria-selected="true"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Voices</button>
+      <button role="tab" aria-selected="false"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-mix"/></svg>Mixes</button>
+    </div>
+    <a class="lr-btn lr-btn--primary" href="wizard.html"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg>Add a voice</a>
+  </div>
+</header>
+
+<div class="lib">
+  <main>
+    <div class="tools">
+      <div class="tools-row">
+        <div class="lr-search"><svg class="lr-i" aria-hidden="true"><use href="#i-search"/></svg><input class="lr-input" type="search" placeholder="Find a voice" aria-label="Find a voice"></div>
+      </div>
+      <div class="chip-group" role="group" aria-label="Show only"><span>Show</span>
+        <button class="lr-chip" aria-pressed="false"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-star"/></svg>Favourites</button>
+        <button class="lr-chip" aria-pressed="false">Yours</button>
+        <button class="lr-chip" aria-pressed="false">Starter</button>
+        <button class="lr-chip" aria-pressed="false">Female</button>
+        <button class="lr-chip" aria-pressed="false">Male</button>
+      </div>
+      <div class="chip-group" role="group" aria-label="Accent"><span>Accent</span>
+        <button class="lr-chip" aria-pressed="false">American</button>
+        <button class="lr-chip" aria-pressed="false">British</button>
+        <button class="lr-chip" aria-pressed="false">Scottish</button>
+        <button class="lr-chip" aria-pressed="false">French</button>
+        <button class="lr-chip" aria-pressed="false">Nigerian</button>
+      </div>
+      <div class="chip-group" role="group" aria-label="Language"><span>Speaks</span>
+        <button class="lr-chip" aria-pressed="false">English</button>
+        <button class="lr-chip" aria-pressed="false">Español</button>
+        <button class="lr-chip" aria-pressed="false">Français</button>
+        <button class="lr-chip" aria-pressed="false">Deutsch</button>
+        <button class="lr-btn lr-btn--ghost lr-btn--sm">More</button>
+      </div>
+    </div>
+
+    <h2 class="count" aria-live="polite">9 voices</h2>
+    <div class="grid" role="list">
+      <a class="vcard vcard--add" href="wizard.html" role="listitem"><span class="plus"><svg class="lr-i lr-i--lg" aria-hidden="true"><use href="#i-plus"/></svg></span>Add a voice<span class="lr-hint">Yours, or someone you love</span></a>
+
+      <article class="vcard" role="listitem" aria-current="true">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Mum"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Mum</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--yours">Yours</span><span class="lr-badge">Female</span><span class="lr-badge">British</span><span class="lr-badge">Adult</span><span class="lr-badge">Kind</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Dad"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Dad</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--yours">Yours</span><span class="lr-badge">Male</span><span class="lr-badge">British</span><span class="lr-badge">Adult</span><span class="lr-badge">Calm</span></div>
+      </article>
+
+      <article class="vcard vcard--busy" role="listitem" aria-busy="true">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-busy="true" aria-label="Grandpa Joe is getting ready" disabled><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button></div>
+        <button class="vcard-name">Grandpa Joe</button>
+        <div class="lr-hint">Getting ready… about 10 seconds</div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-pressed="true" aria-label="Stop Andrew"><svg class="lr-i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Andrew</button>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lr-badges"><span class="lr-badge lr-badge--starter">Starter</span><span class="lr-badge">Male</span><span class="lr-badge">American</span><span class="lr-badge">Adult</span><span class="lr-badge">Warm</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Brittany"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="true" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Brittany</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--starter">Starter</span><span class="lr-badge">Female</span><span class="lr-badge">American</span><span class="lr-badge">Young</span><span class="lr-badge">Bright</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Alba"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Alba</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--starter">Starter</span><span class="lr-badge">Female</span><span class="lr-badge">Scottish</span><span class="lr-badge">Adult</span><span class="lr-badge">Calm</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Javert"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Javert</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--starter">Starter</span><span class="lr-badge">Male</span><span class="lr-badge">French</span><span class="lr-badge">Older</span><span class="lr-badge">Deep</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Marius"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Marius</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--starter">Starter</span><span class="lr-badge">Male</span><span class="lr-badge">French</span><span class="lr-badge">Young</span><span class="lr-badge">Gentle</span></div>
+      </article>
+
+      <article class="vcard" role="listitem">
+        <div class="vcard-top"><button class="lr-hear lr-hear--lg" aria-label="Hear Mr Okafor"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button class="lr-iconbtn" aria-pressed="false" aria-label="Favourite"><svg class="lr-i" aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <button class="vcard-name">Mr Okafor</button>
+        <div class="lr-badges"><span class="lr-badge lr-badge--yours">Yours</span><span class="lr-badge">Male</span><span class="lr-badge">Nigerian</span><span class="lr-badge">Adult</span><span class="lr-badge">Clear</span></div>
+      </article>
+    </div>
+
+    <!-- Empty result (shown when filters match nothing) -->
+    <p class="mock-label" style="margin-top:var(--lr-8)">Empty state · when a search finds nothing</p>
+    <div class="lr-card lr-empty">
+      <svg class="lr-i" aria-hidden="true"><use href="#i-search"/></svg>
+      <h3>No voices match</h3>
+      <p>Try a different word, or show everything.</p>
+      <button class="lr-btn">Show all voices</button>
+    </div>
+  </main>
+
+  <!-- Side panel -->
+  <aside class="lr-card panel" aria-labelledby="p-name">
+    <div class="panel-head">
+      <button class="lr-hear lr-hear--lg" aria-label="Hear Mum"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button>
+      <div class="lr-grow"><h2 id="p-name">Mum</h2><span class="saved" role="status"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Saved</span></div>
+      <button class="lr-iconbtn" aria-label="Close"><svg class="lr-i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="panel-body">
+    <div class="lr-field"><label class="lr-label" for="f-name">Name</label><input id="f-name" class="lr-input" value="Mum"></div>
+
+    <div class="lr-field"><span class="lr-label" id="f-sex">Sounds like</span>
+      <div class="lr-seg" role="radiogroup" aria-labelledby="f-sex">
+        <button role="radio" aria-checked="true">Female</button><button role="radio" aria-checked="false">Male</button><button role="radio" aria-checked="false">Other</button></div></div>
+
+    <div class="lr-field"><span class="lr-label" id="f-age">Age</span>
+      <div class="lr-seg" role="radiogroup" aria-labelledby="f-age">
+        <button role="radio" aria-checked="false">Child</button><button role="radio" aria-checked="false">Young</button><button role="radio" aria-checked="true">Adult</button><button role="radio" aria-checked="false">Older</button></div></div>
+
+    <div class="lr-field"><label class="lr-label" for="f-accent">Accent</label>
+      <input id="f-accent" class="lr-input" value="British" list="accents"><datalist id="accents"><option>American<option>British<option>Scottish<option>Irish<option>Australian<option>Indian<option>Nigerian<option>French</datalist></div>
+
+    <div class="lr-field"><span class="lr-label" id="f-style">Style</span>
+      <div class="lr-chips" role="group" aria-labelledby="f-style">
+        <button class="lr-chip" aria-pressed="false">Calm</button><button class="lr-chip" aria-pressed="false">Warm</button><button class="lr-chip" aria-pressed="true">Kind</button>
+        <button class="lr-chip" aria-pressed="false">Bright</button><button class="lr-chip" aria-pressed="false">Deep</button><button class="lr-chip" aria-pressed="false">Gentle</button></div></div>
+
+    <div class="lr-field"><label class="lr-label" for="f-lang">Speaks</label>
+      <select id="f-lang" class="lr-select"><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Nederlands</option></select></div>
+
+    <div class="lr-field"><label class="lr-label" for="f-notes">Notes</label><textarea id="f-notes" class="lr-textarea" placeholder="Anything you want to remember">Recorded at the kitchen table.</textarea></div>
+
+    </div>
+    <div class="panel-foot">
+      <button class="lr-btn lr-btn--primary lr-btn--block"><svg class="lr-i" aria-hidden="true"><use href="#i-check"/></svg>Use this voice</button>
+      <button class="lr-btn lr-btn--danger"><svg class="lr-i" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+      <p class="lr-hint">Starter voices can’t be changed or deleted. You can still star them.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast-dock"><div class="lr-toast" role="status"><svg class="lr-i" aria-hidden="true"><use href="#i-trash"/></svg>“Test voice” deleted<button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button></div></div>
+<script src="mock.js"></script>
+</body>
+</html>

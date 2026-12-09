@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lantern Reader">
+  <!-- Concept: a lantern whose flame is a Play button. Press play, light the lantern. -->
+  <rect width="64" height="64" rx="15" fill="#0E141B"/>
+  <circle cx="32" cy="36" r="22" fill="#FFC56B" opacity=".16"/>
+  <path d="M23 15a9 9 0 0 1 18 0" fill="none" stroke="#FFC56B" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="20" y="15" width="24" height="6" rx="3" fill="#FFC56B"/>
+  <rect x="18" y="23" width="28" height="26" rx="9" fill="#FFE2AE"/>
+  <path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#0E141B"/>
+  <rect x="21" y="51" width="22" height="5" rx="2.5" fill="#FFC56B"/>
+</svg>

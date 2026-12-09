@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Pocket Read Aloud",
-  "version": "1.0.0",
-  "description": "Highlight text and hear it instantly in your own cloned voice — fast local TTS powered by Kyutai Pocket TTS.",
+  "name": "Lantern Reader",
+  "version": "2.0.0",
+  "description": "Pick some words and hear them read aloud in a warm, natural voice, even your own. Free, private, and it runs on your computer.",
   "permissions": [
     "storage",
     "contextMenus",
@@ -28,7 +28,7 @@
       "48": "images/icon48.png",
       "128": "images/icon128.png"
     },
-    "default_title": "Pocket Read Aloud"
+    "default_title": "Lantern Reader"
   },
   "content_scripts": [
     {
@@ -36,7 +36,8 @@
         "<all_urls>"
       ],
       "js": [
-        "content.js"
+        "content.js",
+        "onpage.js"
       ]
     }
   ],
@@ -51,18 +52,19 @@
       "suggested_key": {
         "default": "Ctrl+Shift+S"
       },
-      "description": "Read the selected text aloud (press again to stop)."
+      "description": "Read the selected words aloud (press again to stop)."
     }
   },
   "web_accessible_resources": [
     {
       "resources": [
-        "voiceSets.json",
-        "create_playlist.html"
+        "fonts/*"
       ],
       "matches": [
         "<all_urls>"
-      ]
+      ],
+      "use_dynamic_url": true
     }
-  ]
+  ],
+  "options_page": "settings.html"
 }

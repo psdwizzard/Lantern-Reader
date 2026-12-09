@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>Lantern Reader</string>
+	<key>CFBundleDisplayName</key><string>Lantern Reader</string>
+	<key>CFBundleIdentifier</key><string>app.lanternreader.mac</string>
+	<key>CFBundleExecutable</key><string>LanternReader</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+	<key>CFBundleVersion</key><string>__BUILD__</string>
+	<key>CFBundleDevelopmentRegion</key><string>en_US</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSUIElement</key><true/>
+	<key>LSApplicationCategoryType</key><string>public.app-category.education</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSHumanReadableCopyright</key><string>Free and open source. Light the way to reading.</string>
+	<!-- The reading engine listens on 127.0.0.1 only; plain http to localhost is allowed by default. -->
+	<key>LRHFOAuthClientID</key><string>__HF_OAUTH_CLIENT_ID__</string>
+</dict>
+</plist>

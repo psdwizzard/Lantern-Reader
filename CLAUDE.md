@@ -1,84 +1,74 @@
-# Pocket Read Aloud
+# Lantern Reader (formerly Pocket Read Aloud)
 
-Chrome MV3 extension + local TTS server (Kyutai Pocket TTS, voice cloning, CPU) in one package.
-Highlight text → it is read aloud sentence by sentence in a voice cloned from a short `.wav`.
-Rebrand of XTTS Read Aloud (`~/Developer/XTTS-Read-Aloud`, upstream github.com/psdwizzard/XTTS-Read-Aloud).
+Free, private read-aloud tool for people with dyslexia and reading difficulties: Chrome MV3
+extension + local TTS server (Kyutai Pocket TTS, CPU, voice cloning) + installers + website.
+Kenneth didn't learn to read until 12; it stays free forever. Bar: "feels like a trillion-dollar
+company made it". Every user-facing word: short, plain, friendly US English.
+Repo: github.com/psdwizzard/Lantern-Reader (public, personal account **psdwizzard**; repo-local
+git identity). Local folder is still `~/Developer/Pocket-Read-Aloud`.
 
-## Stack & layout
+## Layout
 ```
-extension/   Chrome MV3, plain JS, no build step
-  manifest.json      v1.0.0; icons 16/32/48/128 (mint speech bubble, from docs/logo.png)
-  background.js      service worker: text prep, dictionary, chunking, fetch queue, context menus, Ctrl+Shift+S
-  offscreen.html/js  audio player (ordered queue); content.js is the fallback player + clipboard helper
-  popup.html/js      Server / Create Playlist / Dictionary tabs, Play + Stop
-  style.css          liquid-glass UI, mint/teal/navy tokens in :root and [data-theme="dark"]
-  voiceSets.json     built-in voice sets (references the author's voice filenames)
-  create_playlist.*  legacy standalone page (links styles.css, which does not exist; unused by popup)
-server/      Python, FastAPI + uvicorn
-  app.py             model load, voice-state cache, HTTP API
-  normalize.py       numbers/times/dates/units/abbreviations → words (num2words)
-  requirements.txt   pocket-tts==4.0.1 (pulls torch), fastapi, uvicorn, soundfile, num2words
-  voices/            user .wav clips (gitignored except README.md)
-run.sh / run.bat     one-command launchers (macOS+Linux / Windows)
-docs/                devblog.md, plan.md, progress.md
+extension/   MV3, plain JS, no build. manifest "Lantern Reader" 2.0.0
+  background.js   service worker (importScripts ui/settings.js, ui/api.js): read sessions, chunking,
+                  translation routing, per-site voices, mixes, highlight plan, Docs clipboard, relay
+  offscreen.js    audio player (pitch-preserving speed, ordered queue) + clipboard (Docs only)
+  content.js      selection + fallback tab player; onpage.js: CSS Highlight API sentence/word
+                  highlight, shadow-root mini-player, ruler, Alt+click word, Clean page (vendor/Readability.js)
+  popup.*         voice picker, speed, per-site switch, cog → settings.html (Connection, Tricky words,
+                  Look, About w/ hidden Emerald theme: click About logo 5x), library.html (Voice Library,
+                  Add-a-voice wizard, Mixes)
+  ui/             tokens.css, components.css, fonts.css, settings.js (chrome.storage.sync, per-key,
+                  oversized keys fall back to storage.local), api.js (LanternApi.serverFetch adds
+                  X-Lantern header; connectionFrom = one base-URL rule), hear.js (THE preview player),
+                  voices.js, voice-wizard.js, wav.js, look.js, icons.js
+  fonts/          OpenDyslexic, Lexend, Atkinson Hyperlegible (OFL)
+server/      FastAPI. app.py, translation.py (MarianMT, English pivot, >>por<< for en->pt),
+             normalize.py (num2words, digit fallback), tests/ (pytest, 13 passing)
+installer/macos/  Swift menu-bar app + first-run setup + DMG (build.sh -> dist/, gitignored)
+website/     static site (index.html, faq.html, assets/). Deployed by .github/workflows/pages.yml
+             to GitHub Pages at lanternreader.net (DNS at DreamHost)
+docs/        plan.md (v2), progress.md, devblog.md, design/ (Fable spec + mockups + build shots),
+             kyutai-email-draft.md
+CREDITS.md   all third-party licences
 ```
 
 ## Run
-- `./run.sh` (or `run.bat`): creates `.venv` (python3.12 preferred, needs 3.10+), installs deps
-  when `requirements.txt` changes, warns if not logged in to HF, starts uvicorn from `server/`.
-- Env: `HOST` (127.0.0.1), `PORT` (8020), `VOICES_DIR` (server/voices), `WARM_VOICE`, `PREPARE_VOICES` (1), `PYTHON`.
-- Extension: `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
-  Reload the extension after editing any file in it.
-- Checks: `for f in extension/*.js; do node --check $f; done`; JSON-parse `extension/manifest.json`.
+- `./run.sh` (or `run.bat`): `.venv`, deps, uvicorn on :8020. Env: HOST, PORT, VOICES_DIR,
+  WARM_VOICE, PREPARE_VOICES, PYTHON; personal values in gitignored `local.env`.
+- Live dev server: `nohup ./run.sh > server.log 2>&1 &` from this folder; restart after server edits.
+- Tests: `cd server && ../.venv/bin/python -m pytest -q`. JS: `node --check` each file.
+- Extension: chrome://extensions → Load unpacked → `extension/`. Reload after edits.
+- Mac app: `installer/macos/build.sh` (test on another port, never touch :8020).
 
-## Architecture
-- **Extension:** `background.js` preprocesses text (dictionary, URLs), splits it into chunks
-  (first chunk = one sentence for fast first audio, later chunks packed to ~200 chars), and
-  fetches them with at most 2 requests in flight and at most 3 chunks ahead of playback.
-  Audio goes to the offscreen player strictly in order. Stop aborts pending fetches and
-  clears the queue. Each read is a session with an id; stale results are dropped.
-- **Connection modes:** Direct (default) → `http://<serverIp>:8020/tts_to_audio/`; Relay
-  (advanced) → `<relayUrl>/api/tts/synthesize` with `credentials: 'include'` for Cloudflare
-  Access. Port 8020 is hard-coded in the extension.
-- **Server:** loads Pocket TTS once at import; one `threading.Lock` serializes generation
-  (model not thread-safe; CPU bound anyway). Voice states: memory dict → 
-  `server/.voice_cache/<name>-<mtime>.safetensors` → encode wav (truncate 30 s). Editing a wav
-  changes its mtime and re-encodes. Startup runs a tiny warm-up generation, then a daemon thread
-  (`prepare_all_voices`) encodes every uncached voice to disk only while idle (no request waiting
-  and 2 s since the last one), so reading always wins. Non-PCM WAVs (e.g. 32-bit float) are
-  converted to a temp 16-bit copy before encoding. Cache is ~11 MB per voice.
-- `normalize.py` runs on every request before generation: Pocket TTS reads digits literally.
-
-## API contract (keep compatible with the old XTTS server)
-- `GET /speakers` → `[{name, voice_id, preview_url}]`; `GET /speakers_list` → `[name]`
-- `GET /sample/{name}` → reference wav
-- `POST /tts_to_audio/` `{text, speaker_wav, language}` → `audio/wav` (what Direct mode uses)
-- `GET /tts_stream?text=&speaker_wav=&language=` → streamed wav (header with max sizes)
-- `GET /api/tts/speakers`, `POST /api/tts/synthesize` `{text, voiceId, language}` (Relay mode)
-- `GET /health`
-- Voice ids are wav stems; a `.wav` suffix and directory parts are stripped. Unknown → 404.
-
-## Why Pocket TTS
-Picked in a bake-off on an M5 Pro against Qwen3-TTS 0.6B (MLX), NeuTTS Nano and Marvis.
-Pocket TTS won on speed (~23 ms to first streamed audio, 12.6× real time) and on Kenneth's
-listening test. End to end in the extension: ~0.4 s to first audio per sentence, ~11× real time.
-Bake-off scripts and results live in the old repo (`XTTS-Read-Aloud/bakeoff/`), not here.
+## Server contract (extension and Mac app depend on it)
+- Every request needs `X-Lantern: 1` except GET /health, /voices, /languages, /speakers,
+  /speakers_list, /api/tts/speakers. Non-extension/localhost `Origin` → 403.
+- Voices: `/voices` list/preview/upload/PATCH/DELETE→`.trash`/restore; metadata in voices.json;
+  19 starter voices `starter-<name>` (ungated model); cloning needs gated `kyutai/pocket-tts`
+  (`/health` `cloning:false` without it → starters only, 503 `voice_model_not_set_up`).
+- Languages en es fr de it pt nl. Nothing downloads except `POST /languages/{code}/prepare`;
+  reads/translate in an uninstalled language → 409 `language_not_installed`.
+- Superseding: `read_id` + `client_id`; older reads of the same client get plain-text 409.
+- `gen_lock` = one generation at a time; never download while holding it.
 
 ## Gotchas
-- **Gated weights:** without HF terms accepted + `hf auth login`, Pocket TTS silently loads
-  WITHOUT voice cloning; `app.py` checks `tts.has_voice_cloning` and refuses to start.
-- **CPU beats MPS** for this model on Apple Silicon; don't move it to `mps`.
-- **Port 8020** is fixed in the extension (Direct mode). `PORT` only changes the server side.
-- Never commit `.wav` voices, `.voice_cache/`, `.venv/` or `.kirby/` (see `.gitignore`).
-- Some source files are CRLF (`background.js`, `popup.js`, `popup.html`, `create_playlist.*`);
-  keep line endings as they are to avoid whole-file diffs.
-- The speech pipeline (chunking/queue/stop) was rewritten and tested on 2026-12-07; change it
-  only with a reason and re-test long reads, Stop, and Google Docs.
+- **CRLF** in extension/background.js, popup.js, popup.html. Keep endings.
+- CPU beats MPS for Pocket TTS on Apple Silicon.
+- Voices never go in this public repo. Kenneth's 92 clips live in PRIVATE psdwizzard/Pocket-Voices
+  (`local.env` VOICES_DIR). `*.wav`, `.voice_cache/`, `website/assets/reel.mp4` (cloned VO),
+  `promo/reel/assets/sfx/`, `.kirby/`, `dist/` are gitignored.
+- Don't name "Green Lantern" anywhere (the Emerald theme is the easter egg).
+- Intel Macs can't run the engine (torch ≥2.5 needs Apple silicon); the Mac app says so.
+- DreamHost API (1Password Employee/dreamhost, Bearer, api.dreamhost.com/v1) only does DNS,
+  not hosting or uploads.
 
-## Current state (2026-12-07)
-- Project created from XTTS Read Aloud: rebrand, teal/mint palette, Direct/localhost default,
-  bundled server and cross-platform launchers. Server prepares all voices in the background at startup.
-- Icons done (option A1, speech bubble). Source options + Kenneth's pick live in the private `.kirby/` folder (gitignored); the Kirby feedback record is pending because the service was offline 2026-12-07.
-- Personal launcher settings go in gitignored `local.env`. Kenneth's points VOICES_DIR at `~/Developer/Pocket-Voices`, a PRIVATE repo (psdwizzard/Pocket-Voices) holding his 92 clips + `voiceSets.local.json`. Voices must never go in this public repo.
-- Published at github.com/psdwizzard/Pocket-Read-Aloud (personal GitHub account psdwizzard; commit with the personal identity, not the work one).
-- Next: README screenshot, test run.bat on Windows, maybe Chrome Web Store. See `docs/plan.md`.
+## Current state (2026-12-10)
+- Phases 1–5 and 7 done; Phase 6 Mac app built and tested end to end (unsigned). Independent
+  review's 20 findings fixed; extension fixes untested in real Chrome (see docs/progress.md).
+- Website live-ish: "Coming soon" app buttons + GitHub link + Linux/Intel-Mac test call-out;
+  reel hidden until re-rendered with the new name.
+- Waiting on Kenneth: Apple Developer ID (6 weeks pending), HF OAuth app, Chrome Web Store,
+  Kyutai email (after site is up), trademark check, "Why we built this" text.
+- Next: real-Chrome test of the extension, Windows installer + tray app (Kenneth's PC),
+  server CACHE_DIR env var, reel rebrand.

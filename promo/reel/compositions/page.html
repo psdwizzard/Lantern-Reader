@@ -1,0 +1,695 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #DEE1E6; font-family: "Lato", sans-serif; }
+    #pg-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+    /* ── Browser chrome ─────────────────────────────── */
+    #pg-tabs { position: absolute; left: 0; top: 0; width: 1920px; height: 66px; background: #DEE1E6; }
+    #pg-tab { position: absolute; left: 24px; top: 12px; width: 420px; height: 54px; background: #fff;
+      border-radius: 14px 14px 0 0; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+      font: 500 22px "Inter", sans-serif; color: #1C2422; }
+    #pg-tab .fav { width: 26px; height: 26px; border-radius: 7px; background: #2F6B3A; color: #fff;
+      font: 700 16px "Poppins", sans-serif; display: flex; align-items: center; justify-content: center; }
+    #pg-tab .ttl { flex: 1; white-space: nowrap; overflow: hidden; }
+    #pg-spk { width: 26px; height: 26px; opacity: 0; }
+    #pg-toolbar { position: absolute; left: 0; top: 66px; width: 1920px; height: 76px; background: #fff;
+      border-bottom: 1px solid #D5D8DC; }
+    #pg-nav { position: absolute; left: 30px; top: 22px; display: flex; gap: 26px; color: #5F6368; font: 400 30px "Inter", sans-serif; }
+    #pg-url { position: absolute; left: 210px; top: 12px; width: 1480px; height: 52px; border-radius: 26px;
+      background: #F1F3F4; display: flex; align-items: center; padding: 0 26px; gap: 14px;
+      font: 400 24px "Inter", sans-serif; color: #1C2422; }
+    #pg-url .host { color: #1C2422; } #pg-url .path { color: #6B7175; }
+    #pg-ext { position: absolute; left: 1770px; top: 16px; width: 44px; height: 44px; border-radius: 10px; }
+    #pg-ext img { width: 44px; height: 44px; display: block; }
+    #pg-menu-dots { position: absolute; left: 1846px; top: 18px; color: #5F6368; font: 700 30px "Inter", sans-serif; }
+
+    /* ── Page ───────────────────────────────────────── */
+    #pg-viewport { position: absolute; left: 0; top: 142px; width: 1920px; height: 1120px; overflow: hidden; background: #fff; }
+    #pg-page { position: absolute; left: 0; top: 0; width: 1920px; height: 1900px; }
+    .pg-abs { position: absolute; }
+    #pg-site { left: 300px; top: 34px; font: 700 34px "Poppins", sans-serif; color: #2F6B3A; letter-spacing: -0.5px; }
+    #pg-sitenav { left: 1240px; top: 42px; font: 400 26px "Lato", sans-serif; color: #5B6461; display: flex; gap: 40px; }
+    #pg-rule { left: 300px; top: 104px; width: 1460px; height: 2px; background: #E7EBE9; }
+    #pg-h1 { left: 300px; top: 150px; width: 820px; font: 700 64px/1.12 "Poppins", sans-serif; letter-spacing: -1.5px; color: #1C2422; }
+    #pg-by { left: 300px; top: 318px; font: 400 26px "Lato", sans-serif; color: #6B7175; }
+    #pg-p1 { left: 300px; top: 400px; width: 840px; font: 400 38px/58px "Lato", sans-serif; color: #1C2422; }
+    #pg-p2 { left: 300px; top: 540px; width: 800px; font: 400 34px/52px "Lato", sans-serif; color: #59615E; }
+    #pg-photo { left: 1180px; top: 150px; width: 580px; height: 324px; border-radius: 18px; object-fit: cover; }
+    .pg-line { display: inline; padding: 2px 0;
+      background-image: linear-gradient(rgba(95,212,176,.55), rgba(95,212,176,.55));
+      background-repeat: no-repeat; background-size: 0% 100%; }
+
+    #pg-ch { left: 300px; top: 985px; font: 700 40px "Poppins", sans-serif; color: #1C2422; }
+    .pg-cm { position: absolute; left: 300px; width: 980px; height: 130px; }
+    .pg-cm .bar { position: absolute; left: -26px; top: 4px; width: 6px; height: 104px; border-radius: 3px; background: #5FD4B0; transform-origin: 50% 0%; }
+    .pg-cm .av { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 32px;
+      color: #fff; font: 700 28px "Poppins", sans-serif; display: flex; align-items: center; justify-content: center; }
+    .pg-cm .nm { position: absolute; left: 90px; top: 2px; font: 700 28px "Lato", sans-serif; color: #1C2422; white-space: nowrap; }
+    .pg-cm .nm span { font-weight: 400; color: #8A918E; }
+    .pg-cm .tx { position: absolute; left: 90px; top: 48px; font: 400 36px/52px "Lato", sans-serif; color: #1C2422; white-space: nowrap; }
+    .pg-cm .tag { position: absolute; left: 470px; top: 0; display: flex; align-items: center; gap: 10px;
+      font: 700 26px "Inter", sans-serif; color: #16735F; white-space: nowrap; }
+    .pg-cm .tag svg { width: 30px; height: 30px; }
+    #pg-heard { left: 390px; top: 1580px; font: italic 400 30px "Lato", sans-serif; color: #16735F; white-space: nowrap; }
+    #pg-reply { left: 300px; top: 1660px; width: 980px; height: 76px; border-radius: 14px; border: 2px solid #E2E6E4;
+      font: 400 28px "Lato", sans-serif; color: #6A716E; padding: 20px 24px; }
+
+    /* ── Context menu ───────────────────────────────── */
+    #pg-ctx { position: absolute; left: 878px; top: 668px; width: 400px; background: #fff; border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); padding: 10px 0;
+      font: 400 26px "Inter", sans-serif; color: #1C2422; transform-origin: 0% 0%; }
+    #pg-ctx .it { height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 22px; }
+    #pg-ctx .sep { height: 1px; background: #E3E5E8; margin: 8px 0; }
+    #pg-ctx .it img { width: 30px; height: 30px; }
+    #pg-ctx-hi { position: absolute; left: 0; top: 144px; width: 400px; height: 52px; background: #E8F3EF; }
+
+    .pp {--accent: #16735F;
+    --accent-soft: #1B7D69;
+    --accent-rgb: 31, 143, 122;      
+    --on-accent: #ffffff;            
+    --danger: #C2394A;
+    --danger-rgb: 194, 57, 74;
+
+    
+    --bg-grad-1: #d4f5e9;
+    --bg-grad-2: #e6f8f1;
+    --bg-grad-3: #dcebf2;
+    --text: #0f2a26;
+    --text-dim: rgba(15, 42, 38, 0.62);
+
+    
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-bg-strong: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-shadow: rgba(15, 60, 52, 0.16);
+    --glass-highlight: rgba(255, 255, 255, 0.9);
+
+    --field-bg: rgba(255, 255, 255, 0.6);
+    --field-border: rgba(31, 100, 88, 0.22);}
+.pp[data-theme="dark"] {--accent: #5FD4B0;
+    --accent-soft: #7DE8C3;
+    --accent-rgb: 95, 212, 176;
+    --on-accent: #0D1117;
+    --danger: #FF7A85;
+    --danger-rgb: 255, 122, 133;
+
+    --bg-grad-1: #0f3a33;            
+    --bg-grad-2: #101a24;
+    --bg-grad-3: #0D1117;            
+    --text: #e8f5f1;
+    --text-dim: rgba(232, 245, 241, 0.58);
+
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-bg-strong: rgba(255, 255, 255, 0.11);
+    --glass-border: rgba(125, 232, 195, 0.14);
+    --glass-shadow: rgba(0, 0, 0, 0.5);
+    --glass-highlight: rgba(255, 255, 255, 0.16);
+
+    --field-bg: rgba(255, 255, 255, 0.05);
+    --field-border: rgba(125, 232, 195, 0.16);}
+.pp, .pp * {box-sizing: border-box;}
+.pp {font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    width: 340px;
+    margin: 0;
+    padding: 14px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+    background:
+        radial-gradient(120% 100% at 0% 0%, var(--bg-grad-1) 0%, transparent 55%),
+        radial-gradient(120% 100% at 100% 0%, var(--bg-grad-2) 0%, transparent 55%),
+        linear-gradient(160deg, var(--bg-grad-2), var(--bg-grad-3));
+    
+    
+    -webkit-font-smoothing: antialiased;}
+.pp .play-bar, .pp .content, .pp .current-voice, .pp .tab-navigation {background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow:
+        0 6px 20px var(--glass-shadow),
+        inset 0 1px 0 var(--glass-highlight);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);}
+.pp .header {display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 0 12px;}
+.pp .header img {width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px var(--glass-shadow);}
+.pp .header h1 {margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    background: linear-gradient(120deg, var(--accent), var(--accent-soft));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;}
+.pp .play-bar {padding: 14px;
+    margin-bottom: 12px;
+    text-align: center;}
+.pp .id-playSelection {width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--on-accent);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+    box-shadow:
+        0 6px 16px rgba(var(--accent-rgb), 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);}
+.pp .id-playSelection:hover {transform: translateY(-1px);
+    box-shadow:
+        0 10px 22px rgba(var(--accent-rgb), 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);}
+.pp .id-playSelection:active {transform: translateY(0);}
+.pp .id-playSelection:disabled {opacity: 0.55;
+    cursor: default;
+    transform: none;}
+.pp .play-hint {margin: 10px 2px 0;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.4;}
+.pp .play-status {margin: 8px 0 0;
+    font-size: 11px;
+    min-height: 14px;
+    font-weight: 600;
+    color: var(--accent);}
+.pp .tab-navigation {display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 10px;
+    border-radius: 14px;}
+.pp .tab-button {flex: 1;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;}
+.pp .tab-button:hover {color: var(--text);}
+.pp .tab-button.active {color: var(--on-accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+    box-shadow:
+        0 4px 10px rgba(var(--accent-rgb), 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);}
+.pp .tab-content {display: none;}
+.pp .tab-content.active {display: block;}
+.pp .content {padding: 14px;}
+.pp .current-voice {margin-top: 10px;
+    padding: 12px 14px;
+    text-align: center;}
+.pp .current-voice h2 {margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);}
+.pp .current-voice p {margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);}
+.pp button {padding: 9px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: var(--glass-bg-strong);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);}
+.pp button:hover {transform: translateY(-1px);
+    background: var(--glass-border);}
+.pp button:active {transform: translateY(0);}
+.pp label {display: block;
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);}
+.pp select, .pp input[type="text"] {width: 100%;
+    padding: 9px 11px;
+    margin: 0;
+    border-radius: 10px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    color: var(--text);
+    font-size: 12px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);}
+.pp select:focus, .pp input[type="text"]:focus {outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);}
+.pp .connection-mode-container {margin-bottom: 12px;}
+.pp .radio-group {display: flex;
+    gap: 8px;
+    margin-top: 4px;}
+.pp .radio-label {flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;}
+.pp .radio-label:has(input:checked) {border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.12);}
+.pp .radio-label input[type="radio"] {margin: 0;
+    accent-color: var(--accent);}
+.pp .relay-url-container, .pp .server-ip-container {margin-bottom: 12px;}
+.pp .save-connection-container button, .pp .id-saveServerIp {width: 100%;
+    margin-bottom: 10px;}
+.pp .button-row {display: flex;
+    gap: 8px;
+    margin-bottom: 10px;}
+.pp .button-row button {flex: 1;}
+.pp .id-playlistName {margin-bottom: 10px;}
+.pp .id-refreshVoices, .pp .id-savePlaylist {width: 100%;}
+.pp .id-refreshVoices {margin-bottom: 10px;}
+.pp .voice-list-container {max-height: 190px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);}
+.pp .voice-checkbox-item {display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 12px;}
+.pp .voice-checkbox-item:hover {background: var(--glass-bg);}
+.pp .voice-checkbox-item input[type="checkbox"] {accent-color: var(--accent);
+    margin: 0;}
+.pp .voice-checkbox-item label {margin: 0;
+    font-weight: 500;
+    color: var(--text);}
+.pp .dictionary-form {display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 4px;}
+.pp .dictionary-inputs {flex: 1;
+    min-width: 0;}
+.pp .form-group {margin-bottom: 8px;}
+.pp .form-group:last-child {margin-bottom: 0;}
+.pp .id-addToDictionary {white-space: nowrap;}
+.pp .dictionary-list-container {max-height: 190px;
+    overflow-y: auto;
+    margin-top: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);}
+.pp .dictionary-list-container h3 {position: sticky;
+    top: 0;
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-dim);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--field-border);
+    border-radius: 12px 12px 0 0;}
+.pp .dictionary-entries {padding: 6px;}
+.pp .dictionary-entry {display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;}
+.pp .dictionary-entry:hover {background: var(--glass-bg);}
+.pp .entry-word {font-weight: 700;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;}
+.pp .entry-pronunciation {color: var(--accent);
+    font-style: italic;
+    font-size: 11px;}
+.pp .entry-actions button {padding: 4px 9px;
+    font-size: 10px;
+    color: var(--danger);}
+.pp .entry-actions button:hover {background: rgba(var(--danger-rgb), 0.15);}
+.pp .theme-toggle {text-align: center;
+    margin-top: 12px;}
+.pp .id-toggleTheme {background: transparent;
+    border: 1px solid var(--field-border);
+    color: var(--text-dim);
+    box-shadow: none;
+    font-size: 11px;}
+.pp .id-toggleTheme:hover {color: var(--text);
+    background: var(--glass-bg);}
+.pp-wrap { position: absolute; left: 1540px; top: 146px; width: 340px; transform-origin: 100% 0%;
+  border-radius: 12px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.35); }
+.pp { background:
+    radial-gradient(120% 100% at 0% 0%, var(--bg-grad-1) 0%, transparent 55%),
+    radial-gradient(120% 100% at 100% 0%, var(--bg-grad-2) 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg-grad-2), var(--bg-grad-3)); }
+.pp select { width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px;
+  background: var(--field-bg); color: var(--text); border: 1px solid var(--field-border); appearance: none; }
+.pp .sel-wrap { position: relative; }
+.pp .sel-wrap .sel-b { position: absolute; left: 0; right: 0; top: 0; }
+.pp .cv-wrap { position: relative; height: 20px; }
+.pp .cv-wrap > * { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+.pp .ty { position: absolute; left: 12px; top: 0; line-height: 34px; font-size: 12px; color: var(--text);
+  white-space: nowrap; clip-path: inset(0 100% 0 0); }
+.pp .cb-stack { position: relative; width: 13px; height: 13px; display: inline-block; }
+.pp .cb-stack input { position: absolute; left: 0; top: 0; margin: 0; }
+.pp-list { position: absolute; left: 28px; right: 28px; top: 302px; background: #2A2F37; border-radius: 8px; padding: 5px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.5); font: 400 12.5px "Inter", sans-serif; color: #E8F5F1; transform-origin: 50% 100%; }
+.pp-list div { height: 22px; line-height: 22px; padding: 0 9px; border-radius: 5px; }
+.pp-list .on { background: #2F6FED; color: #fff; }
+
+
+    /* ── Finder window ──────────────────────────────── */
+    #pg-finder { position: absolute; left: 120px; top: 230px; width: 820px; height: 560px; background: #FBFBFB;
+      border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.1); overflow: hidden;
+      font: 400 28px "Inter", sans-serif; color: #1C2422; }
+    #pg-finder .bar { height: 70px; background: #ECECEC; border-bottom: 1px solid #DADADA; display: flex; align-items: center; padding: 0 22px; gap: 12px; }
+    #pg-finder .dot { width: 18px; height: 18px; border-radius: 9px; }
+    #pg-finder .bar b { margin-left: 24px; font: 600 28px "Inter", sans-serif; }
+    #pg-finder .hd { height: 46px; display: flex; align-items: center; padding: 0 28px; font: 600 20px "Inter", sans-serif; color: #8A8F94; border-bottom: 1px solid #EEE; }
+    #pg-finder .rows { position: absolute; left: 0; top: 116px; width: 100%; }
+    .pg-row { height: 62px; display: flex; align-items: center; gap: 18px; padding: 0 28px; }
+    
+    .pg-wav { width: 30px; height: 36px; border-radius: 4px; background: #fff; border: 2px solid #B8C2C9; position: relative; }
+    .pg-wav::after { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 4px; background: #5FD4B0; border-radius: 2px; box-shadow: 0 7px 0 #5FD4B0; }
+    #pg-newrow { position: absolute; left: 0; top: 62px; width: 100%; background: #E3F7EF; }
+    #pg-drag { position: absolute; left: 1000px; top: 900px; display: flex; align-items: center; gap: 14px;
+      font: 600 28px "Inter", sans-serif; color: #1C2422; background: rgba(255,255,255,.92); padding: 12px 18px; border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+
+    /* ── Key caps + cursor ──────────────────────────── */
+    #pg-keys { position: absolute; left: 0; top: 0; display: flex; gap: 10px; }
+    #pg-keys span { font: 600 28px "Inter", sans-serif; color: #fff; background: #1C2422; border-radius: 10px;
+      padding: 10px 16px; box-shadow: 0 4px 0 #000; }
+    #pg-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 64px; z-index: 50; }
+    #pg-cursor svg { width: 46px; height: 64px; display: block; }
+  </style>
+
+  <div id="root" data-composition-id="page" data-width="1920" data-height="1080">
+   <div id="pg-cam">
+    <!-- Browser chrome -->
+    <div id="pg-tabs">
+      <div id="pg-tab"><div class="fav">G</div><div class="ttl">How to grow tomatoes…</div>
+        <svg id="pg-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#3C4043"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#3C4043" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div id="pg-toolbar">
+      <div id="pg-nav"><span>←</span><span>→</span><span>↻</span></div>
+      <div id="pg-url"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#5F6368" stroke-width="2.4" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2" fill="#5F6368"/></svg><span class="host">gardennotes.blog</span><span class="path">/balcony-tomatoes</span></div>
+      <div id="pg-ext"><img src="assets/icon128.png" alt="Pocket Read Aloud"></div>
+      <div id="pg-menu-dots">⋮</div>
+    </div>
+
+    <!-- Page -->
+    <div id="pg-viewport">
+      <div id="pg-page">
+        <div id="pg-site" class="pg-abs">Garden Notes</div>
+        <div id="pg-sitenav" class="pg-abs"><span>Herbs</span><span>Veggies</span><span>Indoor</span></div>
+        <div id="pg-rule" class="pg-abs"></div>
+        <div id="pg-h1" class="pg-abs">How to grow tomatoes on a balcony</div>
+        <div id="pg-by" class="pg-abs">Garden Notes team · 6 min read</div>
+        <img id="pg-photo" class="pg-abs" src="assets/tomato-2.png" alt="">
+        <div id="pg-p1" class="pg-abs"><span id="pg-l1" class="pg-line">Tomatoes want six hours of sun, and soil</span><br><span id="pg-l2" class="pg-line">that dries out between waterings.</span></div>
+        <div id="pg-p2" class="pg-abs">Water at the base, never the leaves, and stake them early so the stems stay strong.</div>
+
+        <div id="pg-ch" class="pg-abs">4 Comments</div>
+        <div id="pg-c1" class="pg-cm" style="top:1070px">
+          <div id="pg-c1-bar" class="bar"></div>
+          <div class="av" style="background:#B4622F">J</div>
+          <div class="nm">jen_grows <span>· 2h</span></div>
+          <div id="pg-c1-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 1</div>
+          <div class="tx"><span id="pg-c1-l" class="pg-line">Moved mine to the sunny balcony. They're thriving!</span></div>
+        </div>
+        <div id="pg-c2" class="pg-cm" style="top:1220px">
+          <div id="pg-c2-bar" class="bar"></div>
+          <div class="av" style="background:#3F64B8">M</div>
+          <div class="nm">marco.p <span>· 1h</span></div>
+          <div id="pg-c2-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 5</div>
+          <div class="tx"><span id="pg-c2-l" class="pg-line">Snip off the side shoots and the fruit grows bigger.</span></div>
+        </div>
+        <div id="pg-c3" class="pg-cm" style="top:1370px">
+          <div id="pg-c3-bar" class="bar"></div>
+          <div class="av" style="background:#8A4EA3">S</div>
+          <div class="nm">sunnyplot <span>· 40m</span></div>
+          <div id="pg-c3-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 4</div>
+          <div class="tx"><span id="pg-c3-l" class="pg-line">Oh, that's great. Maybe I should try that with my basil.</span></div>
+        </div>
+        <div id="pg-c4" class="pg-cm" style="top:1520px">
+          <div id="pg-c4-bar" class="bar"></div>
+          <div class="av" style="background:#2F7D6B">D</div>
+          <div class="nm">dana.k <span>· 5m</span></div>
+          <div id="pg-c4-tag" class="tag"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#16735F"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#16735F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice 2</div>
+          <div class="tx"><span id="pg-c4-l" class="pg-line">Just tried this. Best tomatoes I've ever grown.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context menu -->
+    <div id="pg-ctx" data-layout-allow-overlap>
+      <div id="pg-ctx-hi"></div>
+      <div class="it" style="position:relative">Copy</div>
+      <div class="it" style="position:relative">Print…</div>
+      <div class="sep"></div>
+      <div class="it" style="position:relative"><img src="assets/icon128.png" alt="">Pocket Read Aloud</div>
+    </div>
+
+    <div id="ps1" class="pp-wrap"><div class="pp" data-theme="dark"><div class="header"><img src="assets/icon128.png" alt=""><h1>Pocket Read Aloud</h1></div>
+<div class="play-bar"><div class="play-actions" style="display:flex;gap:8px">
+<button class="id-playSelection" style="flex:1">▶ Play Selected Text</button>
+<button class="id-stopReading" style="padding:12px 16px;font-size:14px;font-weight:700;border-radius:12px">■ Stop</button></div>
+<p class="play-status"></p></div><div class="tab-navigation"><button id="ps1-tab-server" class="tab-button active">Server</button><button id="ps1-tab-playlist" class="tab-button">Create Playlist</button><button id="ps1-tab-dict" class="tab-button">Dictionary</button></div>
+<div class="tab-content active"><div class="content">
+<div class="connection-mode-container"><label>Connection Mode:</label>
+<div class="radio-group"><label class="radio-label"><input type="radio" checked> Direct (local)</label>
+<label class="radio-label"><input type="radio"> Relay (advanced)</label></div></div>
+<div class="server-ip-container"><div class="server-ip-input"><label>Server address (port 8020):</label>
+<input id="ps1-ip" type="text" value="localhost"></div></div>
+<div class="save-connection-container"><button class="id-saveServerIp">Save</button></div>
+<div class="button-row"><button id="ps1-refresh" class="id-refreshList">Refresh List</button></div>
+<div id="ps1-sel" class="sel-wrap"><select id="ps1-selA"><option>Voice 3</option></select>
+<select id="ps1-selB" class="sel-b"><option>Set: Comments</option></select></div>
+</div>
+<div class="current-voice"><h2>Current Voice/Set:</h2><div class="cv-wrap"><p id="ps1-cvA">Voice 3</p><p id="ps1-cvB">Set: Comments</p></div></div>
+</div>
+<div id="ps1-list" class="pp-list"><div id="ps1-opt-Voice1">Voice 1</div><div id="ps1-opt-Voice2">Voice 2</div><div id="ps1-opt-Voice3">Voice 3</div><div id="ps1-opt-Voice4">Voice 4</div><div id="ps1-opt-Voice5">Voice 5</div><div id="ps1-opt-SetFavs">Set: Favs</div><div id="ps1-opt-SetComments" class="on">Set: Comments</div></div>
+</div></div>
+<div id="ppl" class="pp-wrap"><div class="pp" data-theme="dark"><div class="header"><img src="assets/icon128.png" alt=""><h1>Pocket Read Aloud</h1></div>
+<div class="play-bar"><div class="play-actions" style="display:flex;gap:8px">
+<button class="id-playSelection" style="flex:1">▶ Play Selected Text</button>
+<button class="id-stopReading" style="padding:12px 16px;font-size:14px;font-weight:700;border-radius:12px">■ Stop</button></div>
+<p class="play-status"></p></div><div class="tab-navigation"><button id="ppl-tab-server" class="tab-button">Server</button><button id="ppl-tab-playlist" class="tab-button active">Create Playlist</button><button id="ppl-tab-dict" class="tab-button">Dictionary</button></div>
+<div class="tab-content active"><div class="content">
+<label>Playlist Name:</label><div class="ty-wrap" style="position:relative;width:100%"><input id="ppl-name-in" type="text" value=""><span id="ppl-name" class="ty">Comments</span></div>
+<button class="id-refreshVoices" style="margin-top:10px">Refresh Voices</button>
+<div class="voice-list-container"><div class="voice-checkboxes"><div id="ppl-cb-Voice1" class="voice-checkbox-item"><span class="cb-stack"><input type="checkbox"><input id="ppl-ck-Voice1" type="checkbox" checked class="cb-on"></span><label>Voice 1</label></div><div id="ppl-cb-Voice2" class="voice-checkbox-item"><span class="cb-stack"><input type="checkbox"><input id="ppl-ck-Voice2" type="checkbox" checked class="cb-on"></span><label>Voice 2</label></div><div id="ppl-cb-Voice3" class="voice-checkbox-item"><span class="cb-stack"><input type="checkbox"><input id="ppl-ck-Voice3" type="checkbox" checked class="cb-on"></span><label>Voice 3</label></div><div id="ppl-cb-Voice4" class="voice-checkbox-item"><span class="cb-stack"><input type="checkbox"><input id="ppl-ck-Voice4" type="checkbox" checked class="cb-on"></span><label>Voice 4</label></div><div id="ppl-cb-Voice5" class="voice-checkbox-item"><span class="cb-stack"><input type="checkbox"><input id="ppl-ck-Voice5" type="checkbox" checked class="cb-on"></span><label>Voice 5</label></div></div></div>
+<button id="ppl-save" class="id-savePlaylist">Save Playlist</button>
+</div></div>
+</div></div>
+<div id="pdc" class="pp-wrap"><div class="pp" data-theme="dark"><div class="header"><img src="assets/icon128.png" alt=""><h1>Pocket Read Aloud</h1></div>
+<div class="play-bar"><div class="play-actions" style="display:flex;gap:8px">
+<button class="id-playSelection" style="flex:1">▶ Play Selected Text</button>
+<button class="id-stopReading" style="padding:12px 16px;font-size:14px;font-weight:700;border-radius:12px">■ Stop</button></div>
+<p class="play-status"></p></div><div class="tab-navigation"><button id="pdc-tab-server" class="tab-button">Server</button><button id="pdc-tab-playlist" class="tab-button">Create Playlist</button><button id="pdc-tab-dict" class="tab-button active">Dictionary</button></div>
+<div class="tab-content active"><div class="content">
+<div class="dictionary-form"><div class="dictionary-inputs">
+<div class="form-group"><label>Word:</label>
+<div style="position:relative"><div class="ty-wrap" style="position:relative;width:100%"><input id="pdc-w1-in" type="text" value=""><span id="pdc-w1" class="ty">basil</span></div></div></div>
+<div class="form-group"><label>Pronunciation:</label>
+<div style="position:relative"><div class="ty-wrap" style="position:relative;width:100%"><input id="pdc-p1-in" type="text" value=""><span id="pdc-p1" class="ty">bay-zil</span></div></div></div>
+</div><button id="pdc-add" class="id-addToDictionary">Add</button></div>
+<div class="dictionary-list-container"><h3>Dictionary Entries</h3><div class="dictionary-entries">
+<div id="pdc-e1" class="dictionary-entry"><span class="entry-word">basil</span><span class="entry-pronunciation">bay-zil</span><div class="entry-actions"><button>Delete</button></div></div>
+</div></div>
+</div></div>
+</div></div>
+
+
+    <div id="pg-keys"><span>Ctrl</span><span>Shift</span><span>S</span></div>
+
+    <div id="pg-cursor"><svg viewBox="0 0 23 32"><path d="M1.5 1.5v24.2l6-5.7 3.9 9.2 4.2-1.8-3.9-9h8.2z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>
+     </div>
+  </div>
+
+  <script>(function () {
+  const tl = gsap.timeline({ paused: true });
+  const SCROLL = 900;
+  const PY = (y) => 142 + y - SCROLL;                       // page y -> screen y after scrolling
+  const P = (nx, ny) => [1880 - (340 - nx) * 1.6, 146 + ny * 1.6]; // popup native -> screen (unzoomed)
+  const ZOOM = { scale: 1.35, x: -688, y: -454 };           // camera framing on the open popup
+  const CTEXT = (n) => PY(1070 + (n - 1) * 150 + 74);       // comment n text centre y
+
+  // ---- helpers ----
+  const move = (xy, t, d = 0.45, ease = "power2.inOut") => tl.to("#pg-cursor", { x: xy[0], y: xy[1], duration: d, ease }, t);
+  const click = (t) => tl.fromTo("#pg-cursor svg", { scale: 1 }, { scale: 0.84, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "10% 5%", ease: "power1.out" }, t);
+  const sel = (id, t, d) => tl.fromTo(id, { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: d, ease: "none" }, t);
+  const unsel = (id, t) => tl.to(id, { backgroundSize: "0% 100%", duration: 0.15, ease: "power1.in" }, t);
+  const popIn = (id, t) => tl.fromTo(id, { scale: 0.06, opacity: 0, filter: "blur(8px)" }, { scale: 1.6, opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, t);
+  const popOut = (id, t) => tl.to(id, { scale: 0.06, opacity: 0, duration: 0.18, ease: "power3.in" }, t);
+  const swap = (from, to, t) => { tl.set(to, { opacity: 1, scale: 1.6 }, t); tl.set(from, { opacity: 0 }, t); };
+  const zoomIn = (t) => tl.to("#pg-cam", { ...ZOOM, duration: 0.6, ease: "power2.inOut" }, t);
+  const zoomOut = (t) => tl.to("#pg-cam", { scale: 1, x: 0, y: 0, duration: 0.6, ease: "power2.inOut" }, t);
+  const type = (id, t, n, perChar = 0.07) => tl.fromTo(id, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: n * perChar, ease: `steps(${n})` }, t);
+  const press = (id, t) => tl.fromTo(id, { scale: 1 }, { scale: 0.94, duration: 0.08, yoyo: true, repeat: 1, ease: "power1.out" }, t);
+  const keys = (x, y, t) => {
+    tl.fromTo("#pg-keys", { x, y, opacity: 0, scale: 0.7 }, { x, y, opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2)" }, t);
+    tl.to("#pg-keys", { opacity: 0, duration: 0.18, ease: "power1.in" }, t + 0.9);
+  };
+  const speaking = (a, b) => { tl.set("#pg-spk", { opacity: 1 }, a); tl.set("#pg-spk", { opacity: 0 }, b); };
+  const voiceMark = (n, a, b) => {
+    tl.fromTo(`#pg-c${n}-bar`, { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "expo.out" }, a);
+    tl.fromTo(`#pg-c${n}-tag`, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, a);
+    tl.to(`#pg-c${n}-bar`, { opacity: 0.35, duration: 0.25 }, b);
+    speaking(a, b);
+  };
+  const selectComment = (n, t, x1, dy = 0) => {
+    move([388, CTEXT(n) - 4 - dy], t - 0.35, 0.35);
+    sel(`#pg-c${n}-l`, t, 0.55);
+    move([x1, CTEXT(n) - 4 - dy], t, 0.55, "none");
+  };
+
+  // ---- initial states ----
+  tl.set("#pg-cursor", { x: 1500, y: 1200 }, 0);
+  tl.set(["#pg-ctx", "#pg-keys", "#ps1", "#ppl", "#pdc",
+          "#ps1-list", "#ps1-selB", "#ps1-cvB",
+          "#ppl-ck-Voice1", "#ppl-ck-Voice2", "#ppl-ck-Voice3", "#ppl-ck-Voice4", "#ppl-ck-Voice5",
+          "#pdc-e1", "#pg-c1-tag", "#pg-c2-tag", "#pg-c3-tag", "#pg-c4-tag"], { opacity: 0 }, 0);
+  tl.set(["#ps1", "#ppl", "#pdc"], { scale: 0.06 }, 0);
+  tl.set(["#pg-c1-bar", "#pg-c2-bar", "#pg-c3-bar", "#pg-c4-bar"], { scaleY: 0 }, 0);
+
+  // ── 1. Read anything + speed ─────────────────────────────────────────────
+  tl.set("#pg-cursor", { x: 296, y: 562 }, 0.0);
+  move([296, 562], 0.0, 0.1);
+  sel("#pg-l1", 0.6, 0.8);
+  move([1050, 562], 0.6, 0.8, "none");
+  sel("#pg-l2", 1.4, 0.5);
+  move([866, 620], 1.4, 0.5, "power1.out");
+  click(2.1);
+  tl.fromTo("#pg-ctx", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.1, ease: "power2.out" }, 2.15);
+  move([1000, 828], 2.6, 0.35);
+  click(3.02);
+  tl.to("#pg-ctx", { opacity: 0, duration: 0.08 }, 3.08);
+  move([1500, 1200], 3.4, 0.6, "power2.in");
+  speaking(3.32, 7.36);
+  unsel("#pg-l1", 8.0); unsel("#pg-l2", 8.0);
+
+  // ── 2. All local ────────────────────────────────────────────────────────
+  tl.to("#pg-page", { y: -SCROLL, duration: 0.7, ease: "power2.inOut" }, 8.2);
+  move([1790, 110], 8.9, 0.55);
+  click(9.52);
+  popIn("#ps1", 9.6);
+  zoomIn(10.0);
+  tl.to("#ps1-ip", { boxShadow: "0 0 0 2px #5FD4B0", duration: 0.2 }, 10.8);
+  move([1700, 640], 10.7, 0.5);
+  tl.to("#ps1-ip", { boxShadow: "0 0 0 0px #5FD4B0", duration: 0.2 }, 12.9);
+
+  // ── 3. Playlists: pick a set, hear it on the comments ──────────────────
+  move(P(170, 481), 13.1, 0.45);
+  click(13.6);
+  tl.fromTo("#ps1-list", { opacity: 0, scaleY: 0.6 }, { opacity: 1, scaleY: 1, duration: 0.14, ease: "power3.out" }, 13.65);
+  move(P(108, 450), 13.9, 0.4);
+  click(14.4);
+  tl.to("#ps1-list", { opacity: 0, duration: 0.1 }, 14.46);
+  tl.set(["#ps1-selB", "#ps1-cvB"], { opacity: 1 }, 14.46);
+  tl.set(["#ps1-selA", "#ps1-cvA"], { opacity: 0 }, 14.46);
+  zoomOut(15.0);
+  move([1000, 500], 15.25, 0.3);
+  click(15.6);
+  popOut("#ps1", 15.65);
+  selectComment(1, 16.1, 1170);
+  keys(1200, CTEXT(1) - 30, 16.8);
+  voiceMark(1, 17.1, 20.53);
+  unsel("#pg-c1-l", 20.9);
+  selectComment(2, 21.2, 1220);
+  keys(1250, CTEXT(2) - 30, 21.9);
+  voiceMark(2, 22.2, 25.3);
+  unsel("#pg-c2-l", 25.6);
+
+  // ── 4. How to build a playlist ─────────────────────────────────────────
+  move([1790, 110], 25.75, 0.5);
+  click(26.3);
+  popIn("#ps1", 26.38);
+  zoomIn(26.7);
+  move(P(170, 190), 26.85, 0.4);
+  click(27.3);
+  swap("#ps1", "#ppl", 27.38);
+  move(P(250, 272), 27.5, 0.35);
+  click(27.9);
+  type("#ppl-name", 28.05, 8, 0.09);
+  [["Voice1", 363.6], ["Voice2", 391], ["Voice4", 445.8], ["Voice5", 473.2]].forEach(([v, ny], i) => {
+    const t = 29.0 + i * 0.42;
+    move(P(52, ny), t - 0.3, 0.28);
+    click(t);
+    tl.set(`#ppl-ck-${v}`, { opacity: 1 }, t + 0.04);
+  });
+  move(P(170, 521), 30.55, 0.4);
+  click(31.0);
+  press("#ppl-save", 31.0);
+  zoomOut(31.7);
+  move([1000, 500], 31.95, 0.3);
+  click(32.3);
+  popOut("#ppl", 32.35);
+
+  // ── 5. Dictionary: basil said wrong, fixed, said again ─────────────────
+  selectComment(3, 33.0, 1280);
+  keys(1310, CTEXT(3) - 30, 33.7);
+  voiceMark(3, 34.0, 37.51);
+  unsel("#pg-c3-l", 37.8);
+  move([1790, 110], 37.75, 0.5);
+  click(38.3);
+  popIn("#ps1", 38.38);
+  zoomIn(38.7);
+  move(P(272, 190), 38.85, 0.4);
+  click(39.3);
+  swap("#ps1", "#pdc", 39.38);
+  move(P(139, 272), 39.5, 0.3);
+  click(39.85);
+  type("#pdc-w1", 40.0, 5, 0.1);
+  move(P(139, 334), 40.45, 0.3);
+  click(40.75);
+  type("#pdc-p1", 40.9, 7, 0.08);
+  move(P(284, 334), 41.35, 0.3);
+  click(41.7);
+  press("#pdc-add", 41.7);
+  tl.fromTo("#pdc-e1", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.2, ease: "expo.out" }, 41.76);
+  tl.set(["#pdc-w1", "#pdc-p1"], { opacity: 0 }, 41.8);
+  zoomOut(42.6);
+  move([1000, 500], 42.85, 0.3);
+  click(43.2);
+  popOut("#pdc", 43.25);
+  selectComment(3, 43.8, 1280);
+  keys(1310, CTEXT(3) - 30, 44.5);
+  tl.fromTo("#pg-c3-bar", { opacity: 0.35 }, { opacity: 1, duration: 0.2 }, 44.8);
+  tl.to("#pg-c3-bar", { opacity: 0.35, duration: 0.25 }, 48.32);
+  speaking(44.8, 48.32);
+  unsel("#pg-c3-l", 48.7);
+
+  // ── 6. Any voice (told by the callout) + last comment ──────────────────
+  tl.to("#pg-page", { y: -SCROLL - 260, duration: 0.5, ease: "power2.inOut" }, 48.75);   // lift comment 4 clear of the callout
+  selectComment(4, 49.35, 1150, 260);
+  keys(1180, CTEXT(4) - 290, 49.85);
+  voiceMark(4, 50.1, 53.3);
+  move([1500, 1200], 50.4, 0.6, "power2.in");
+
+  window.__timelines["page"] = tl;
+})();
+</script>
+</template>

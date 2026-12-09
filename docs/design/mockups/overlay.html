@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Reader — On the page</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* ============================================================
+   A. INJECTED INTO OTHER PEOPLE'S PAGES
+   Highlights use only what the CSS Custom Highlight API allows
+   (background-color, color, text-decoration), so the real build
+   can use ::highlight(lr-sentence) / ::highlight(lr-word) and
+   never touch the page's DOM. Spans are used here only to mock it.
+   ============================================================ */
+.lr-hl-sentence { background-color: var(--lr-hl-sentence-on-light); }
+.on-dark .lr-hl-sentence { background-color: var(--lr-hl-sentence-on-dark); }
+.lr-hl-word { background-color: var(--lr-hl-word-bg); color: var(--lr-hl-word-text); text-decoration: underline 2px var(--lr-hl-word-text); text-underline-offset: 3px; }
+
+/* Click-a-word: hover hint */
+.lr-wordpop, .lr-wordpop * { text-decoration: none; }
+.lr-tapword { text-decoration: underline dotted 2px #C98A1E; text-underline-offset: 4px; cursor: pointer; }
+
+/* Reading ruler: two dim panels with a clear band between them */
+.lr-ruler { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--lr-ruler-dim-on-light); transition: height var(--lr-base) var(--lr-ease), top var(--lr-base) var(--lr-ease); }
+.on-dark .lr-ruler { background: var(--lr-ruler-dim-on-dark); }
+.lr-ruler--top { top: 0; border-bottom: 3px solid var(--lr-ruler-edge); }
+.lr-ruler--bottom { bottom: 0; border-top: 3px solid var(--lr-ruler-edge); }
+
+/* Mini-player. Lives in a shadow root. Always the dark Lantern surface, on any page. */
+.lr-mini {
+  --lr-bg: #0E141B; --lr-surface-2: #1E2A37; --lr-surface-3: #293748; --lr-text: #F4EFE6; --lr-text-2: #B8C1CC; --lr-border-strong: #6F8298;
+  --lr-accent: #FFC56B; --lr-accent-hover: #FFD38F; --lr-on-accent: #1A1206; --lr-accent-text: #FFC56B; --lr-focus: #8CCBFF;
+  position: absolute; left: 50%; bottom: 20px; translate: -50% 0; z-index: 2147483000;
+  display: flex; align-items: center; gap: 4px; padding: 8px 10px;
+  border-radius: 24px; background: #0E141B; color: var(--lr-text);
+  border: 1.5px solid #6F8298; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(255, 255, 255, 0.5);
+  font-family: var(--lr-font-ui); font-size: 13px; line-height: 1.2; letter-spacing: 0.01em;
+}
+.on-dark ~ .lr-mini, .reader--night ~ .lr-mini { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); }
+.lr-mini-grip { display: grid; place-items: center; width: 28px; height: 56px; color: var(--lr-text-2); cursor: grab; border: 0; background: none; border-radius: 8px; }
+.lr-mini-btn { display: grid; justify-items: center; gap: 2px; min-width: 56px; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 14px; background: transparent; color: var(--lr-text); cursor: pointer; font: inherit; }
+.lr-mini-btn:hover { background: var(--lr-surface-3); }
+.lr-mini-btn--main { background: var(--lr-accent); color: var(--lr-on-accent); font-weight: 650; min-width: 72px; }
+.lr-mini-btn--main:hover { background: var(--lr-accent-hover); }
+.lr-mini-sep { width: 1px; height: 36px; background: #2F3E50; margin: 0 4px; }
+.lr-mini-speed { display: flex; align-items: center; gap: 2px; }
+.lr-mini-speed output { min-width: 44px; text-align: center; font-size: 16px; font-weight: 650; color: var(--lr-accent-text); }
+.lr-mini-speed .lr-iconbtn { color: var(--lr-text); }
+@media (max-width: 520px) { .lr-mini-btn span, .lr-mini-grip { display: none; } .lr-mini-btn { min-width: 44px; min-height: 44px; } }
+
+/* Word pop-up (click a word) */
+.lr-wordpop { position: absolute; left: -8px; top: calc(100% + 14px); white-space: nowrap; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 16px; background: #0E141B; color: #F4EFE6; border: 1.5px solid #6F8298; box-shadow: 0 12px 40px rgba(0,0,0,.45); font-family: var(--lr-font-ui); font-size: 22px; font-weight: 500; letter-spacing: 0.02em; }
+.lr-wordpop::after { content: ""; position: absolute; left: 28px; top: -8.5px; width: 14px; height: 14px; rotate: 45deg; background: #0E141B; border: solid #6F8298; border-width: 1.5px 0 0 1.5px; }
+.lr-wordpop i { color: #94A0AE; font-style: normal; padding: 0 2px; }
+.lr-wordpop .lr-hear { --lr-accent-wash: rgba(255,197,107,.14); --lr-accent-line: rgba(255,197,107,.45); --lr-accent-text: #FFC56B; }
+
+/* ============================================================
+   B. READER VIEW ("Clean page")
+   ============================================================ */
+.reader { --paper: var(--lr-paper-cream); --ink: #1A2430; --ink-2: #485362; background: var(--paper); color: var(--ink); font-family: var(--lr-font-read); }
+.reader--night { --paper: var(--lr-paper-night); --ink: #F4EFE6; --ink-2: #B8C1CC; }
+.reader-bar { display: flex; align-items: center; gap: var(--lr-3); padding: var(--lr-2) var(--lr-4); border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); flex-wrap: wrap; font-family: var(--lr-font-ui); }
+.reader-bar .lr-btn, .reader-bar .lr-iconbtn { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 45%, transparent); background: transparent; }
+.reader-bar .lr-btn:hover, .reader-bar .lr-iconbtn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.reader-bar .grp { display: flex; align-items: center; gap: 4px; }
+.reader-bar .end { margin-left: auto; display: flex; gap: var(--lr-3); align-items: center; flex-wrap: wrap; }
+.swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 40%, transparent); cursor: pointer; padding: 0; margin: 4px; }
+.swatch[aria-checked="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.reader-col { max-width: 34em; margin: 0 auto; padding: var(--lr-10) var(--lr-5) 140px; font-size: 22px; line-height: 1.8; letter-spacing: 0.035em; word-spacing: 0.14em; }
+.reader-col h1 { font-size: 1.7em; line-height: 1.25; margin-bottom: 0.4em; letter-spacing: 0.01em; }
+.reader-col .by { color: var(--ink-2); font-size: 0.75em; margin-bottom: 1.6em; }
+.reader-col p { margin-bottom: 1.3em; }
+.reader-col p[tabindex] { cursor: pointer; }
+
+/* ============================================================
+   C. MOCK ONLY: fake host pages + frames
+   ============================================================ */
+.frames { display: grid; gap: var(--lr-10); padding: var(--lr-6); max-width: 1180px; margin: 0 auto; }
+.frame { position: relative; height: 620px; overflow: hidden; border-radius: var(--lr-radius-lg); border: 1px solid var(--lr-border); box-shadow: var(--lr-shadow-2); }
+.news { background: #FFFFFF; color: #1B1B1B; font-family: Georgia, "Times New Roman", serif; height: 100%; }
+.news.on-dark { background: #111418; color: #D7DADC; }
+.news-nav { display: flex; gap: 24px; align-items: center; padding: 14px 32px; border-bottom: 3px double currentColor; font-family: Helvetica, Arial, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+.news-nav b { font-family: Georgia, serif; font-size: 24px; text-transform: none; letter-spacing: 0; margin-right: auto; }
+.news-body { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; padding: 28px 32px; }
+.news-body h1 { font-size: 34px; line-height: 1.15; margin-bottom: 10px; font-weight: 700; }
+.news-body .by { font-family: Helvetica, Arial, sans-serif; font-size: 13px; opacity: 0.7; margin-bottom: 18px; }
+.news-body p { font-size: 18px; line-height: 1.6; margin-bottom: 16px; }
+.news-ad { display: grid; place-items: center; height: 300px; background: repeating-linear-gradient(45deg, rgba(128,128,128,.12) 0 12px, rgba(128,128,128,.2) 12px 24px); font-family: Helvetica, Arial, sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+@media (max-width: 700px) { .news-body { grid-template-columns: 1fr; padding: 20px; } .news-ad { display: none; } .news-nav span { display: none; } .frames { padding: var(--lr-3); } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><b>On the page</b> what Lantern draws on top of any website while it reads. <button class="lr-btn lr-btn--sm" data-mock-theme>Switch light / dark</button></div>
+
+<div class="frames">
+
+<!-- ============ 1. Light page: sentence + word + click-a-word + mini-player ============ -->
+<section><p class="mock-label">1 · Any light web page: sentence and word lit up, a clicked word, the mini-player</p>
+<div class="frame"><div class="news">
+  <div class="news-nav"><b>The Harbour Gazette</b><span>World</span><span>Science</span><span>Sport</span><span>Weather</span></div>
+  <div class="news-body">
+    <article>
+      <h1>The keeper who kept the light on for forty years</h1>
+      <div class="by">By Rosa Lindqvist · 6 min read</div>
+      <p>The old lighthouse stood at the edge of the bay. <span class="lr-hl-sentence">Every night its lamp <span class="lr-hl-word">turned</span> slowly over the dark water.</span> Ships far out at sea could find their way home.</p>
+      <p>Tomas Reyes climbed the 112 steps each evening before sunset. He trimmed the wick, polished the great glass lens and wrote the weather in a <span class="lr-tapword" style="position:relative">leather-bound<span class="lr-wordpop" role="dialog" aria-label="leather-bound"><button class="lr-hear" aria-label="Hear it again"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg></button><span>leath<i>·</i>er<i>·</i>bound</span></span></span> book. He never missed a night.</p>
+      <p>“People think the light is for the ships,” he said. “It is for the people waiting on the shore.”</p>
+    </article>
+    <aside class="news-ad">Advertisement</aside>
+  </div>
+</div>
+  <!-- The mini-player -->
+  <div class="lr-mini" role="toolbar" aria-label="Lantern Reader">
+    <button class="lr-mini-grip" aria-label="Move"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-grip"/></svg></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-undo"/></svg><span>Back</span></button>
+    <button class="lr-mini-btn lr-mini-btn--main"><svg class="lr-i" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+    <span class="lr-mini-sep"></span>
+    <div class="lr-mini-speed" role="group" aria-label="Speed">
+      <button class="lr-iconbtn" aria-label="Slower"><svg class="lr-i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <output aria-live="polite">1×</output>
+      <button class="lr-iconbtn" aria-label="Faster"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 2. Dark page: reading ruler ============ -->
+<section><p class="mock-label">2 · Any dark web page: reading ruler on, mini-player paused</p>
+<div class="frame"><div class="news on-dark">
+  <div class="news-nav"><b>The Harbour Gazette</b><span>World</span><span>Science</span><span>Sport</span><span>Weather</span></div>
+  <div class="news-body">
+    <article>
+      <h1>The keeper who kept the light on for forty years</h1>
+      <div class="by">By Rosa Lindqvist · 6 min read</div>
+      <p>The old lighthouse stood at the edge of the bay. Every night its lamp turned slowly over the dark water. Ships far out at sea could find their way home.</p>
+      <p>Tomas Reyes climbed the 112 steps each evening before sunset. <span class="lr-hl-sentence">He trimmed the wick, polished the great glass <span class="lr-hl-word">lens</span> and wrote the weather in a leather-bound book.</span> He never missed a night.</p>
+      <p>“People think the light is for the ships,” he said. “It is for the people waiting on the shore.”</p>
+    </article>
+    <aside class="news-ad">Advertisement</aside>
+  </div>
+  <div class="lr-ruler lr-ruler--top"></div>
+  <div class="lr-ruler lr-ruler--bottom"></div>
+</div>
+  <div class="lr-mini" role="toolbar" aria-label="Lantern Reader">
+    <button class="lr-mini-grip" aria-label="Move"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-grip"/></svg></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-undo"/></svg><span>Back</span></button>
+    <button class="lr-mini-btn lr-mini-btn--main"><svg class="lr-i" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+    <span class="lr-mini-sep"></span>
+    <div class="lr-mini-speed" role="group" aria-label="Speed">
+      <button class="lr-iconbtn" aria-label="Slower"><svg class="lr-i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <output>0.8×</output>
+      <button class="lr-iconbtn" aria-label="Faster"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 3. Reader view ============ -->
+<section><p class="mock-label">3 · Clean page (reader view): cream paper, Lexend, wide spacing</p>
+<div class="frame" style="height:760px"><div class="reader" style="height:100%; overflow:auto">
+  <div class="reader-bar" role="toolbar" aria-label="Clean page">
+    <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-left"/></svg>Back to the website</button>
+    <div class="end">
+      <div class="grp" role="group" aria-label="Text size">
+        <button class="lr-iconbtn" aria-label="Smaller text"><span style="font-size:15px;font-weight:650">A</span></button>
+        <button class="lr-iconbtn" aria-label="Bigger text"><span style="font-size:24px;font-weight:650">A</span></button>
+      </div>
+      <div class="grp" role="radiogroup" aria-label="Paper colour">
+        <button class="swatch" role="radio" aria-checked="true" aria-label="Cream" style="background:var(--lr-paper-cream)"></button>
+        <button class="swatch" role="radio" aria-checked="false" aria-label="White" style="background:var(--lr-paper-white)"></button>
+        <button class="swatch" role="radio" aria-checked="false" aria-label="Mint" style="background:var(--lr-paper-mint)"></button>
+        <button class="swatch" role="radio" aria-checked="false" aria-label="Night" style="background:var(--lr-paper-night)"></button>
+      </div>
+      <button class="lr-btn lr-btn--sm"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-type"/></svg>Letters</button>
+    </div>
+  </div>
+  <article class="reader-col">
+    <h1>The keeper who kept the light on for forty years</h1>
+    <div class="by">The Harbour Gazette · about 6 minutes</div>
+    <p>The old lighthouse stood at the edge of the bay. <span class="lr-hl-sentence">Every night its lamp <span class="lr-hl-word">turned</span> slowly over the dark water.</span> Ships far out at sea could find their way home.</p>
+    <p>Tomas Reyes climbed the 112 steps each evening before sunset. He trimmed the wick, polished the great glass lens and wrote the weather in a leather-bound book. He never missed a night.</p>
+    <p>“People think the light is for the ships,” he said. “It is for the people waiting on the shore.”</p>
+  </article>
+</div>
+  <div class="lr-mini" role="toolbar" aria-label="Lantern Reader">
+    <button class="lr-mini-grip" aria-label="Move"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-grip"/></svg></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-undo"/></svg><span>Back</span></button>
+    <button class="lr-mini-btn lr-mini-btn--main"><svg class="lr-i" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+    <button class="lr-mini-btn"><svg class="lr-i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+    <span class="lr-mini-sep"></span>
+    <div class="lr-mini-speed" role="group" aria-label="Speed">
+      <button class="lr-iconbtn" aria-label="Slower"><svg class="lr-i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <output>1×</output>
+      <button class="lr-iconbtn" aria-label="Faster"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+  </div>
+</div></section>
+
+</div>
+<script src="mock.js"></script>
+<script>
+/* Mock of the ruler logic: the clear band is the line that holds the current word, plus 40% of a line above and below. */
+(function () {
+  var host = document.querySelector('.lr-ruler').parentElement, w = host.querySelector('.lr-hl-word');
+  function place() {
+    var h = host.getBoundingClientRect(), r = w.getBoundingClientRect(), pad = r.height * 0.4;
+    host.querySelector('.lr-ruler--top').style.height = Math.max(0, r.top - h.top - pad) + 'px';
+    host.querySelector('.lr-ruler--bottom').style.height = Math.max(0, h.bottom - r.bottom - pad) + 'px';
+  }
+  place(); addEventListener('resize', place);
+})();
+</script>
+</body>
+</html>
