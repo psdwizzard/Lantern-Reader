@@ -501,7 +501,15 @@ async def protect_requests(request, call_next):
     origin = request.headers.get("origin")
     exempt = request.method == "GET" and request.url.path in {
         "/health", "/voices", "/languages", "/speakers", "/speakers_list", "/api/tts/speakers"}
-    if (origin and not ALLOW_ORIGIN.fullmatch(origin)) or (request.method != "OPTIONS" and not exempt and request.headers.get("x-lantern") != "1"):
+    # Websites can't fake a chrome-extension:// Origin, so the extension is trusted by
+    # its origin alone; the X-Lantern header is required only when there is no Origin
+    # (e.g. <audio src> or no-cors requests that browsers send without one).
+    from_extension = bool(origin) and origin.startswith("chrome-extension://") and bool(ALLOW_ORIGIN.fullmatch(origin))
+    if (origin and not ALLOW_ORIGIN.fullmatch(origin)) or (
+            request.method != "OPTIONS" and not exempt and not from_extension
+            and request.headers.get("x-lantern") != "1"):
+        log.warning("refused %s %s (origin=%s, x-lantern=%s)", request.method, request.url.path,
+                    origin, request.headers.get("x-lantern"))
         return JSONResponse({"error": "forbidden", "message": "This request is not allowed."}, status_code=403)
     return await call_next(request)
 

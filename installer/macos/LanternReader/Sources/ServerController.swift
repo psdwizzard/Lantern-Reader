@@ -24,6 +24,10 @@ final class ServerController: ObservableObject {
     private var crashes: [Date] = []
     private var healthTask: Task<Void, Never>?
     private var restartTask: Task<Void, Never>?
+    /// When an outside server (e.g. the developer's ./run.sh or login item) stopped answering.
+    private var externalMissingSince: Date?
+    /// How long an outside server may be quiet (restarting, loading its model) before we start our own.
+    private let externalGrace: TimeInterval = 90
 
     /// Screenshots only.
     func previewState(_ s: State, cloning: Bool = false) { state = s; health = ["ok": true, "cloning": cloning] }
@@ -58,10 +62,10 @@ final class ServerController: ObservableObject {
         killOrphan()
         state = .starting
         Task {
-            // Someone else (a developer's ./run.sh) may already serve this port. Don't fight it.
-            if await fetchHealth() != nil, process == nil {
-                state = .external
-                pollHealth()
+            // Someone else (a developer's ./run.sh or login item) may already serve this port,
+            // or be starting up on it. Don't fight it: use it.
+            if process == nil, await fetchHealth() != nil || Self.portInUse() {
+                useExternal()
                 return
             }
             spawn()
@@ -135,6 +139,11 @@ final class ServerController: ObservableObject {
         healthTask?.cancel()
         try? FileManager.default.removeItem(at: Paths.pidFile)
         guard wantRunning else { return }
+        // Lost a race for the port to another Lantern server: that's not a crash. Use that one.
+        if Self.portInUse() {
+            useExternal()
+            return
+        }
         // Crashed. Back off 2, 4, 8, 16, 32 s; after 5 crashes in 10 minutes, stop and say so.
         let now = Date()
         crashes = crashes.filter { now.timeIntervalSince($0) < 600 } + [now]
@@ -189,19 +198,48 @@ final class ServerController: ObservableObject {
             while !Task.isCancelled {
                 if let h = await fetchHealth() {
                     health = h
+                    externalMissingSince = nil
                     if state == .starting { crashes.removeAll() }
                     if state != .external { state = .running }
                 } else if state == .running {
                     state = .starting
                 } else if state == .external {
-                    // The other server went away: start our own.
-                    state = .stopped
-                    if wantRunning { spawn() }
-                    return
+                    // The other server is quiet. It may only be restarting or loading its model,
+                    // so wait while it holds the port, and start our own only after a grace period.
+                    let since = externalMissingSince ?? Date()
+                    externalMissingSince = since
+                    if !Self.portInUse(), Date().timeIntervalSince(since) > externalGrace {
+                        externalMissingSince = nil
+                        state = .stopped
+                        if wantRunning { spawn() }
+                        return
+                    }
                 }
                 try? await Task.sleep(nanoseconds: (state == .starting ? 1 : 5) * 1_000_000_000)
             }
         }
+    }
+
+    private func useExternal() {
+        externalMissingSince = nil
+        state = .external
+        pollHealth()
+    }
+
+    /// True when something is listening on Lantern's port (even if it isn't answering yet).
+    nonisolated static func portInUse() -> Bool {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = in_port_t(UInt16(Config.port)).bigEndian
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let result = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        return result == 0
     }
 
     func fetchHealth() async -> [String: Any]? {
