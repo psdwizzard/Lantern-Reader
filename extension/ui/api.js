@@ -1,23 +1,23 @@
-// Lantern Reader server client (the local TTS server, default http://localhost:8020).
+// Sunlit server client (the local TTS server, default http://localhost:8020).
 // Needs ui/settings.js loaded first. Works in pages (<script>) and in the
 // service worker (importScripts).
 //
 // Every request to the server goes through serverFetch(), which adds the
-// X-Lantern header the server requires (without it the server answers 403).
+// X-Sunlit header the server requires (without it the server answers 403).
 // That is also why audio is never loaded with <audio src="http://..."> or
 // new Audio(url): fetch it here, then play a blob URL.
 //
-// Every api function throws LanternApiError with a plain-English `message` the
+// Every api function throws SunlitApiError with a plain-English `message` the
 // UI can show as-is; `code` is the server's error code ("server_unreachable"
-// when the lantern has gone out).
+// when Sunlit is not running).
 (function (root) {
-    class LanternApiError extends Error {
+    class SunlitApiError extends Error {
         constructor(code, message, status, details) { super(message); this.code = code; this.status = status; this.details = details || null; }
     }
 
     const DEFAULT_PORT = 8020;
     const LANGUAGE_NAMES_EN = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', nl: 'Dutch' };
-    const UNREACHABLE = 'Your lantern has gone out. Open the Lantern app on this computer, then try again.';
+    const UNREACHABLE = 'Sunlit isn’t running. Open the Sunlit app on this computer, then try again.';
 
     // Short, friendly words for the server's error codes.
     function friendlyMessage(code, body) {
@@ -54,7 +54,7 @@
     }
 
     async function connection() {
-        return connectionFrom(await root.LanternSettings.getSettings(['connectionMode', 'serverIp', 'relayUrl']));
+        return connectionFrom(await root.SunlitSettings.getSettings(['connectionMode', 'serverIp', 'relayUrl']));
     }
 
     async function baseUrl() {
@@ -83,7 +83,7 @@
 
     // --- The one way to talk to the server ---
 
-    // fetch() with the X-Lantern header. `url` may be a full URL or a path
+    // fetch() with the X-Sunlit header. `url` may be a full URL or a path
     // ("/voices"); paths use the current connection. Relay requests carry
     // cookies (Cloudflare Access). options.connectionMode says which mode a
     // full URL belongs to (defaults to sending cookies).
@@ -96,7 +96,7 @@
             mode = c.connectionMode;
         }
         const headers = new Headers(options.headers || {});
-        headers.set('X-Lantern', '1');
+        headers.set('X-Sunlit', '1');
         const init = { ...options, headers };
         delete init.connectionMode;
         if (init.credentials === undefined && mode !== 'direct') init.credentials = 'include';
@@ -108,7 +108,7 @@
         try { body = await response.clone().json(); } catch (e) { /* not JSON */ }
         const code = (body && body.error) || `http_${response.status}`;
         const message = friendlyMessage(code, body) || (body && body.message) || 'Something went wrong. Please try again.';
-        return new LanternApiError(code, message, response.status, body);
+        return new SunlitApiError(code, message, response.status, body);
     }
 
     async function request(path, options = {}) {
@@ -116,7 +116,7 @@
         try {
             response = await serverFetch(path, options);
         } catch (error) {
-            throw new LanternApiError('server_unreachable', UNREACHABLE, 0);
+            throw new SunlitApiError('server_unreachable', UNREACHABLE, 0);
         }
         if (!response.ok) throw await errorFrom(response);
         return response;
@@ -173,6 +173,6 @@
         translate: (text, source, target) => request('/translate', send('POST', { text, source, target })).then(json)
     };
 
-    root.LanternApi = api;
-    root.LanternApiError = LanternApiError;
+    root.SunlitApi = api;
+    root.SunlitApiError = SunlitApiError;
 })(typeof self !== 'undefined' ? self : window);

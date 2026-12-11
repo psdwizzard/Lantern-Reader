@@ -1,8 +1,8 @@
-// Lantern Reader background service worker: the read-aloud pipeline.
+// Sunlit background service worker: the read-aloud pipeline.
 // Settings (voice, speed, read language, site voices, dictionary, connection)
-// come from LanternSettings (chrome.storage.sync). Only transient state lives here.
-// Server calls go through LanternApi.serverFetch (adds the X-Lantern header);
-// the server address comes from LanternApi.connectionFrom, the same rule the
+// come from SunlitSettings (chrome.storage.sync). Only transient state lives here.
+// Server calls go through SunlitApi.serverFetch (adds the X-Sunlit header);
+// the server address comes from SunlitApi.connectionFrom, the same rule the
 // pages use.
 importScripts('ui/settings.js', 'ui/api.js');
 
@@ -12,7 +12,7 @@ chrome.runtime.onInstalled.addListener(function() {
     void chrome.runtime.lastError;
     chrome.contextMenus.create({
         id: "readAloud",
-        title: "Read aloud with Lantern",
+        title: "Read aloud with Sunlit",
         contexts: ["selection"]
     });
 
@@ -23,7 +23,7 @@ chrome.runtime.onInstalled.addListener(function() {
     // selection to the browser.
     chrome.contextMenus.create({
         id: "readAloudDocs",
-        title: "Read copied text with Lantern",
+        title: "Read copied text with Sunlit",
         contexts: ["all"],
         documentUrlPatterns: ["*://docs.google.com/*"]
     });
@@ -33,15 +33,15 @@ chrome.runtime.onInstalled.addListener(function() {
 // Mixes ("voice sets"): the shipped voiceSets.json, the optional personal
 // voiceSets.local.json (gitignored) and the user's own mixes from settings
 // (userSets, made in the Voice Library). Each is { name, voices: [{ name, voice_id }] }.
-// Same rule as the popup and Settings (LanternSettings.mergeMixes): a user's mix
+// Same rule as the popup and Settings (SunlitSettings.mergeMixes): a user's mix
 // wins over a shipped one with the same name, and empty mixes are skipped.
 async function loadVoiceSets() {
     const shipped = await Promise.all(['voiceSets.json', 'voiceSets.local.json'].map(file =>
         fetch(chrome.runtime.getURL(file))
             .then(response => (response.ok ? response.json() : []))
             .catch(() => [])));
-    const { userSets } = await LanternSettings.getSettings(['userSets']);
-    return LanternSettings.mergeMixes(...shipped.map(list => (Array.isArray(list) ? list : [])), Array.isArray(userSets) ? userSets : []);
+    const { userSets } = await SunlitSettings.getSettings(['userSets']);
+    return SunlitSettings.mergeMixes(...shipped.map(list => (Array.isArray(list) ? list : [])), Array.isArray(userSets) ? userSets : []);
 }
 
 // A random voice from the named mix, or null when there is no such mix (or it is empty).
@@ -49,7 +49,7 @@ function randomVoiceFromSet(setName, voiceSets) {
     const name = String(setName || '').toLowerCase();
     const set = voiceSets.find(s => s.name.toLowerCase() === name);
     if (!set || !set.voices.length) {
-        console.warn(`[Lantern] Mix "${setName}" was not found or is empty.`);
+        console.warn(`[Sunlit] Mix "${setName}" was not found or is empty.`);
         return null;
     }
     return set.voices[Math.floor(Math.random() * set.voices.length)].voice_id;
@@ -179,7 +179,7 @@ async function offscreenClipboard(action, text) {
         const response = await sendToOffscreen({ action, text });
         return { ok: !!response.ok, text: typeof response.text === 'string' ? response.text : '' };
     } catch (error) {
-        console.warn('[Lantern] Offscreen clipboard failed:', error);
+        console.warn('[Sunlit] Offscreen clipboard failed:', error);
         return { ok: false, text: '' };
     }
 }
@@ -204,7 +204,7 @@ async function writeDocsClipboard(tabId, text) {
 function tellPage(tabId, text) {
     if (!tabId || !text) return;
     try {
-        chrome.tabs.sendMessage(tabId, { action: 'lanternNotice', text }, () => { void chrome.runtime.lastError; });
+        chrome.tabs.sendMessage(tabId, { action: 'sunlitNotice', text }, () => { void chrome.runtime.lastError; });
     } catch (error) {
         // The tab is gone.
     }
@@ -524,7 +524,7 @@ function applyDictionary(text, dictionary) {
         try {
             new RegExp(pattern, 'giu');
         } catch (error) {
-            console.warn(`[Lantern] Skipping the tricky word "${word}":`, error);
+            console.warn(`[Sunlit] Skipping the tricky word "${word}":`, error);
             continue;
         }
         sayings.set(word.toLowerCase(), said);
@@ -544,7 +544,7 @@ function applyDictionary(text, dictionary) {
             return match;
         });
     } catch (error) {
-        console.warn('[Lantern] Tricky words were skipped for this read:', error);
+        console.warn('[Sunlit] Tricky words were skipped for this read:', error);
         return text;
     }
 }
@@ -619,31 +619,31 @@ async function resolveVoiceId(selectedSet, selectedVoice) {
 
 const DEFAULT_VOICE = 'starter-alba';
 
-// One rule for every part of Lantern (ui/api.js): relay only with a relay
+// One rule for every part of Sunlit (ui/api.js): relay only with a relay
 // address, old "http://host" addresses cleaned up.
 function connectionFromSettings(stored) {
-    return LanternApi.connectionFrom(stored);
+    return SunlitApi.connectionFrom(stored);
 }
 
-// Every server request: adds the X-Lantern header, and cookies for the relay.
+// Every server request: adds the X-Sunlit header, and cookies for the relay.
 function serverFetch(url, connection, options = {}) {
-    return LanternApi.serverFetch(url, { ...options, connectionMode: connection.connectionMode });
+    return SunlitApi.serverFetch(url, { ...options, connectionMode: connection.connectionMode });
 }
 
 // A read error the popup and the mini-player can show: { code, message }.
 const READ_ERRORS = {
     setup_failed: 'Something went wrong. Please try again.',
-    no_audio: 'Lantern couldn’t make any sound. Please try again.',
+    no_audio: 'Sunlit couldn’t make any sound. Please try again.',
     empty: 'There are no words to read there.',
-    player_unreachable: 'Lantern couldn’t play the sound. Please try again.',
-    resume_failed: 'Lantern couldn’t carry on. Press Play to start again.',
+    player_unreachable: 'Sunlit couldn’t play the sound. Please try again.',
+    resume_failed: 'Sunlit couldn’t carry on. Press Play to start again.',
     sign_in: 'Please sign in, then try again.',
     no_text: 'Select some words first.',
     no_copied_text: 'Copy some words first, then try again.'
 };
 
 function readError(code, details) {
-    const message = LanternApi.friendlyMessage(code, details) || READ_ERRORS[code] || READ_ERRORS.setup_failed;
+    const message = SunlitApi.friendlyMessage(code, details) || READ_ERRORS[code] || READ_ERRORS.setup_failed;
     return { code, message };
 }
 
@@ -706,7 +706,7 @@ async function pageLanguage(tabId, text) {
 }
 
 // -> { language, sourceLanguage | null, cannotTranslate }
-// Lantern only translates from a language it knows. When the words are in
+// Sunlit only translates from a language it knows. When the words are in
 // another language (or we cannot tell), they are read as they are, never
 // "translated" as if they were English.
 function chooseLanguages(readLanguage, page) {
@@ -720,9 +720,9 @@ function chooseLanguages(readLanguage, page) {
     return { language: page.supported ? page.code : 'en', sourceLanguage: null, cannotTranslate: false };
 }
 
-// "Lantern can't translate this page's language yet." is said once per
+// "Sunlit can't translate this page's language yet." is said once per
 // language per browser session, not on every read.
-const CANNOT_TRANSLATE = 'Lantern can’t translate this page’s language yet.';
+const CANNOT_TRANSLATE = 'Sunlit can’t translate this page’s language yet.';
 async function firstTimeCannotTranslate(detected) {
     const key = 'toldCannotTranslate';
     const name = detected || 'unknown';
@@ -860,7 +860,7 @@ const SAVED_READ = 'lanternSavedRead';
 let savedChain = Promise.resolve();
 
 function savedOp(work) {
-    savedChain = savedChain.then(work).catch(error => console.warn('[Lantern] Could not save the read:', error));
+    savedChain = savedChain.then(work).catch(error => console.warn('[Sunlit] Could not save the read:', error));
     return savedChain;
 }
 
@@ -922,7 +922,7 @@ function currentSentenceOffset(read) {
 // Start a new read of the same text from `offset`, with the same voice and
 // languages (Back, resuming after Chrome closed the player, ...).
 function continueRead(read, offset, reason) {
-    console.log(`[Lantern] Read ${read.id}: carrying on from offset ${offset} (${reason}).`);
+    console.log(`[Sunlit] Read ${read.id}: carrying on from offset ${offset} (${reason}).`);
     return readAloudText(read.sourceText.slice(offset), read.pageUrl, read.tabId, {
         key: read.key,
         base: read.base + offset,
@@ -934,7 +934,7 @@ function continueRead(read, offset, reason) {
 // --- Speed and pause: forwarded to whichever player is playing ---------------
 
 let currentSpeed = 1.0;
-LanternSettings.getSettings(['speed']).then(s => { currentSpeed = clampSpeed(s.speed); }).catch(() => {});
+SunlitSettings.getSettings(['speed']).then(s => { currentSpeed = clampSpeed(s.speed); }).catch(() => {});
 
 function clampSpeed(value) {
     const speed = Number(value);
@@ -965,7 +965,7 @@ function stopMessage() {
     return { action: 'stopAudio', keep: currentRead ? currentRead.id : null };
 }
 
-LanternSettings.onSettingsChanged(changes => {
+SunlitSettings.onSettingsChanged(changes => {
     if ('speed' in changes) {
         currentSpeed = clampSpeed(changes.speed);
         messagePlayers({ action: 'setSpeed', speed: currentSpeed });
@@ -1020,7 +1020,7 @@ async function resumeReading() {
             return;
         }
         await continueRead(saved, currentSentenceOffset(saved), 'resume after restart').catch(error => {
-            console.error('[Lantern] Could not resume:', error);
+            console.error('[Sunlit] Could not resume:', error);
         });
         return;
     }
@@ -1028,7 +1028,7 @@ async function resumeReading() {
     if (session.sink === 'offscreen' && !(await offscreenHolds(session))) {
         if (currentRead !== session) return;
         await continueRead(session, currentSentenceOffset(session), 'player closed while paused').catch(error => {
-            console.error('[Lantern] Could not resume:', error);
+            console.error('[Sunlit] Could not resume:', error);
             failRead(session, 'resume_failed');
         });
         return;
@@ -1042,7 +1042,7 @@ async function resumeReading() {
 
 // --- The page's own view of a read (highlights, mini-player, ruler) ----------
 //
-// The content script on the read's tab gets { action: 'lanternRead', readId, type }:
+// The content script on the read's tab gets { action: 'sunlitRead', readId, type }:
 //   loading   a read is starting (the mini-player shows "Wait")
 //   plan      { key, base, kind, translated, chunks: [{ start, end, sentences }] }
 //             offsets are into the read's text; `key` names the text the page
@@ -1055,7 +1055,7 @@ async function resumeReading() {
 function notifyPage(session, payload) {
     if (!session || !session.tabId) return;
     try {
-        chrome.tabs.sendMessage(session.tabId, { action: 'lanternRead', readId: session.id, kind: session.kind, ...payload }, () => {
+        chrome.tabs.sendMessage(session.tabId, { action: 'sunlitRead', readId: session.id, kind: session.kind, ...payload }, () => {
             void chrome.runtime.lastError;
         });
     } catch (error) {
@@ -1074,7 +1074,7 @@ async function readBackOneSentence(offset) {
     if (current === null) current = currentSentenceOffset(session);
     const before = sentences.filter(([start]) => start < current);
     const target = before.length ? before[before.length - 1][0] : (sentences[0] ? sentences[0][0] : 0);
-    continueRead(session, target, 'back one sentence').catch(error => console.error('[Lantern] Back failed:', error));
+    continueRead(session, target, 'back one sentence').catch(error => console.error('[Sunlit] Back failed:', error));
     return { ok: true };
 }
 
@@ -1188,7 +1188,7 @@ function finishRead(session, reason, problem) {
     if (currentRead !== session) return;
     currentRead = null;
     const error = problem ? (typeof problem === 'string' ? readError(problem) : problem) : null;
-    console.log(`[Lantern] Read ${session.id} finished (${reason}${error ? `: ${error.code}` : ''}).`);
+    console.log(`[Sunlit] Read ${session.id} finished (${reason}${error ? `: ${error.code}` : ''}).`);
     notifyPage(session, error
         ? { type: 'end', reason: 'error', error: error.code, message: error.message }
         : { type: 'end', reason });
@@ -1219,10 +1219,10 @@ async function chooseVoiceAndLanguage(session, stored, pageUrl, tabId, text) {
     if (siteValue.startsWith('set:')) {
         const picked = randomVoiceFromSet(siteValue.slice(4), await loadVoiceSets());
         session.voiceId = picked || await resolveVoiceId(stored.selectedSet, stored.selectedVoice);
-        console.log(`[Lantern] Using the ${siteVoice.site} voice: ${siteValue}${picked ? '' : ' (not found, main voice instead)'}`);
+        console.log(`[Sunlit] Using the ${siteVoice.site} voice: ${siteValue}${picked ? '' : ' (not found, main voice instead)'}`);
     } else if (siteValue) {
         session.voiceId = siteValue;
-        console.log(`[Lantern] Using the ${siteVoice.site} voice: ${siteValue}`);
+        console.log(`[Sunlit] Using the ${siteVoice.site} voice: ${siteValue}`);
     } else {
         session.voiceId = await resolveVoiceId(stored.selectedSet, stored.selectedVoice);
     }
@@ -1252,7 +1252,7 @@ async function chooseVoiceAndLanguage(session, stored, pageUrl, tabId, text) {
                 downloadMb: entry && typeof entry.download_mb === 'number' ? entry.download_mb : null,
                 source: sourceLanguage
             };
-            console.warn(`[Lantern] ${wanted} is not ready on this computer${sourceLanguage ? ` (with translation from ${sourceLanguage})` : ''}${session.languageFallback.downloading ? ' (still downloading)' : ''}; reading in ${fallback} instead. Nothing was downloaded.`);
+            console.warn(`[Sunlit] ${wanted} is not ready on this computer${sourceLanguage ? ` (with translation from ${sourceLanguage})` : ''}${session.languageFallback.downloading ? ' (still downloading)' : ''}; reading in ${fallback} instead. Nothing was downloaded.`);
             language = fallback;
             sourceLanguage = null;
         }
@@ -1267,7 +1267,7 @@ async function chooseVoiceAndLanguage(session, stored, pageUrl, tabId, text) {
     }
     session.language = language;
     session.sourceLanguage = sourceLanguage;
-    console.log(`[Lantern] Read ${session.id}: page language ${page.detected || 'unknown'} -> reading in ${language}${sourceLanguage ? ` (translated from ${sourceLanguage})` : ''}`);
+    console.log(`[Sunlit] Read ${session.id}: page language ${page.detected || 'unknown'} -> reading in ${language}${sourceLanguage ? ` (translated from ${sourceLanguage})` : ''}`);
 }
 
 // Core read-aloud pipeline: take raw text, apply dictionary + preprocessing,
@@ -1290,7 +1290,7 @@ async function readAloudText(rawText, pageUrl, tabId, options = {}) {
     const raw = String(rawText || '');
     const text = raw.trim();
     if (!text) {
-        console.warn('[Lantern] Nothing to read aloud (empty text).');
+        console.warn('[Sunlit] Nothing to read aloud (empty text).');
         return;
     }
 
@@ -1348,7 +1348,7 @@ async function readAloudText(rawText, pageUrl, tabId, options = {}) {
         .catch(() => { /* playback falls back later if needed */ });
 
     try {
-        const stored = await LanternSettings.getSettings([
+        const stored = await SunlitSettings.getSettings([
             'selectedVoice', 'selectedSet', 'serverIp', 'dictionary', 'connectionMode', 'relayUrl',
             'siteVoices', 'readLanguage', 'speed'
         ]);
@@ -1387,19 +1387,19 @@ async function readAloudText(rawText, pageUrl, tabId, options = {}) {
         session.ranges = plan.ranges;
     } catch (error) {
         if (!live()) return;
-        console.error('[Lantern] Could not start read:', error);
+        console.error('[Sunlit] Could not start read:', error);
         finishRead(session, 'setup failed', 'setup_failed');
         return;
     }
 
     if (!live()) return;
     if (session.chunks.length === 0) {
-        console.warn('[Lantern] Nothing speakable after preprocessing.');
+        console.warn('[Sunlit] Nothing speakable after preprocessing.');
         finishRead(session, 'empty', 'empty');
         return;
     }
 
-    console.log(`[Lantern] Read ${session.id}: ${session.chunks.length} chunk(s), first ${session.chunks[0].length} chars, voice ${session.voiceId}`);
+    console.log(`[Sunlit] Read ${session.id}: ${session.chunks.length} chunk(s), first ${session.chunks[0].length} chars, voice ${session.voiceId}`);
     notifyPage(session, {
         type: 'plan',
         key: session.key,
@@ -1436,21 +1436,21 @@ async function fetchChunk(session, index) {
         }
         // These would fail the same way for every other chunk: end the read and say why.
         if (error && error.authRequired) {
-            console.error('[Lantern] Stopping read:', error.message);
+            console.error('[Sunlit] Stopping read:', error.message);
             failRead(session, 'sign_in');
             return;
         }
         if (error && error.unreachable) {
-            console.warn('[Lantern] The server could not be reached:', error.message);
+            console.warn('[Sunlit] The server could not be reached:', error.message);
             failRead(session, 'server_unreachable');
             return;
         }
         if (error && error.readErrorCode) {
-            console.warn(`[Lantern] Stopping read: ${error.readErrorCode}`);
+            console.warn(`[Sunlit] Stopping read: ${error.readErrorCode}`);
             failRead(session, error.readErrorCode, error.details);
             return;
         }
-        console.error(`[Lantern] Chunk ${index + 1}/${session.chunks.length} failed, skipping:`, error);
+        console.error(`[Sunlit] Chunk ${index + 1}/${session.chunks.length} failed, skipping:`, error);
     } finally {
         session.inFlight--;
     }
@@ -1468,7 +1468,7 @@ async function synthesizeWithRetry(session, index) {
         if (error && error.voiceMissing && !session.cancelled) {
             // Fall back to a starter voice for the rest of this read instead of failing.
             if (session.voiceId !== DEFAULT_VOICE) {
-                console.warn(`[Lantern] ${error.message}; reading with ${DEFAULT_VOICE} instead.`);
+                console.warn(`[Sunlit] ${error.message}; reading with ${DEFAULT_VOICE} instead.`);
                 session.voiceId = DEFAULT_VOICE;
                 session.voiceFallback = true;
             }
@@ -1477,7 +1477,7 @@ async function synthesizeWithRetry(session, index) {
         if (session.cancelled || isAbortError(error) || (error && (error.authRequired || error.unreachable || error.superseded || error.readErrorCode))) {
             throw error;
         }
-        console.warn(`[Lantern] Chunk ${index + 1} failed, retrying once:`, error.message);
+        console.warn(`[Sunlit] Chunk ${index + 1} failed, retrying once:`, error.message);
         return synthesizeChunk(session, session.chunks[index], index);
     }
 }
@@ -1505,7 +1505,7 @@ async function deliverReadyChunks(session) {
                         finishRead(session, 'stopped');
                         return;
                     }
-                    console.error(`[Lantern] Could not play chunk ${index + 1}:`, error);
+                    console.error(`[Sunlit] Could not play chunk ${index + 1}:`, error);
                     session.skipped++;
                 }
             } else {
@@ -1559,7 +1559,7 @@ async function deliverClip(session, index, audioUrl) {
             // Older Chromium builds may not support offscreen documents (or
             // audio could not start there). Fall back to the page player for
             // the rest of this read.
-            console.warn('[Lantern] Offscreen playback unavailable; using active tab:', error);
+            console.warn('[Sunlit] Offscreen playback unavailable; using active tab:', error);
             session.sink = 'tab';
         }
     }
@@ -1588,7 +1588,7 @@ async function sendEndOfStream(session) {
             await sendToOffscreen(message);
         }
     } catch (error) {
-        console.warn('[Lantern] Could not signal end of stream:', error);
+        console.warn('[Sunlit] Could not signal end of stream:', error);
         finishRead(session, 'player unreachable', 'player_unreachable');
     }
 }
@@ -1636,7 +1636,7 @@ async function handleOrphanPlaybackEvent(message) {
         const next = (saved.ranges || [])[saved.playingIndex + 1];
         if (next) {
             continueRead(saved, next.start, 'player ran out after a restart').catch(error => {
-                console.error('[Lantern] Could not carry on:', error);
+                console.error('[Sunlit] Could not carry on:', error);
             });
         } else {
             forgetRead(saved.id);
@@ -1773,7 +1773,7 @@ async function readDocsSelectionViaDebugger(tabId) {
     try {
         savedClipboard = await readDocsClipboard(tabId);
     } catch (error) {
-        console.warn('[Lantern] Could not snapshot clipboard before copy:', error);
+        console.warn('[Sunlit] Could not snapshot clipboard before copy:', error);
     }
 
     await attachDebugger(tabId);
@@ -1788,7 +1788,7 @@ async function readDocsSelectionViaDebugger(tabId) {
         try {
             await writeDocsClipboard(tabId, savedClipboard);
         } catch (error) {
-            console.warn('[Lantern] Could not restore original clipboard:', error);
+            console.warn('[Sunlit] Could not restore original clipboard:', error);
         }
         return selected;
     } finally {
@@ -1824,7 +1824,7 @@ async function handlePlayFromPopup() {
             ({ text, key } = await captureFromTab(tab.id, 'getReadableText'));
         }
     } catch (error) {
-        console.warn('[Lantern] Could not get text from the page:', error);
+        console.warn('[Sunlit] Could not get text from the page:', error);
         return { ok: false, error: 'page_not_allowed' };
     }
 
@@ -1833,7 +1833,7 @@ async function handlePlayFromPopup() {
         return { ok: false, error: 'no_text' };
     }
 
-    readAloudText(text, tab.url, tab.id, { key }).catch(error => console.error('[Lantern] Read failed:', error));
+    readAloudText(text, tab.url, tab.id, { key }).catch(error => console.error('[Sunlit] Read failed:', error));
     return { ok: true };
 }
 
@@ -1853,7 +1853,7 @@ async function toggleRead(getText, emptyHint, pageUrl, tabId) {
     }
     const sameAsCurrent = currentRead && (currentRead.sourceText === text || (key && currentRead.key === key));
     if (active && (!text || sameAsCurrent)) {
-        console.log('[Lantern] Stopping current read.');
+        console.log('[Sunlit] Stopping current read.');
         await stopAllPlayback();
         return;
     }
@@ -1873,16 +1873,16 @@ chrome.contextMenus.onClicked.addListener(function(info, tab) {
         const pageUrl = info.pageUrl || (tab && tab.url);
         const tabId = tab && tab.id;
         const capture = tabId && !isGoogleDocsUrl(pageUrl)
-            ? captureFromTab(tabId, 'lanternCapture', info.frameId || 0).catch(() => ({ text: '', key: null }))
+            ? captureFromTab(tabId, 'sunlitCapture', info.frameId || 0).catch(() => ({ text: '', key: null }))
             : Promise.resolve({ text: '', key: null });
         capture
             .then(({ text, key }) => text.trim()
                 ? readAloudText(text, pageUrl, tabId, { key })
                 : readAloudText(info.selectionText || '', pageUrl, tabId))
-            .catch(error => console.error('[Lantern] Read Aloud failed:', error));
+            .catch(error => console.error('[Sunlit] Read Aloud failed:', error));
     } else if (info.menuItemId === "readAloudDocs") {
         if (!tab || !tab.id) {
-            console.error('[Lantern] No tab available for Google Docs read-aloud.');
+            console.error('[Sunlit] No tab available for Google Docs read-aloud.');
             return;
         }
         readDocsClipboard(tab.id).then(text => {
@@ -1891,7 +1891,7 @@ chrome.contextMenus.onClicked.addListener(function(info, tab) {
                 return;
             }
             return readAloudText(text, tab.url, tab.id);
-        }).catch(error => console.error('[Lantern] Failed to read clipboard for Google Docs:', error));
+        }).catch(error => console.error('[Sunlit] Failed to read clipboard for Google Docs:', error));
     }
 });
 
@@ -1912,7 +1912,7 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
         if (message.key) options.key = String(message.key);
         if (typeof message.base === 'number') options.base = message.base;
         if (message.kind === 'word') options.kind = 'word';
-        readAloudText(message.text, message.pageUrl || (sender.tab && sender.tab.url), message.tabId || (sender.tab && sender.tab.id), options).catch(error => console.error('[Lantern] Read failed:', error));
+        readAloudText(message.text, message.pageUrl || (sender.tab && sender.tab.url), message.tabId || (sender.tab && sender.tab.id), options).catch(error => console.error('[Sunlit] Read failed:', error));
         sendResponse({ ok: true });
         return; // synchronous
     }
@@ -1986,7 +1986,7 @@ async function openCleanPage(tabId) {
             else resolve();
         });
     });
-    return messageTab(tabId, { action: 'lanternCleanPage' }, 0);
+    return messageTab(tabId, { action: 'sunlitCleanPage' }, 0);
 }
 
 // Keyboard shortcut (Ctrl+Shift+S). Works everywhere, including Google Docs,
@@ -1999,11 +1999,11 @@ chrome.commands.onCommand.addListener(function(command) {
     chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
         const tab = tabs[0];
         if (!tab || !tab.id) {
-            console.error('[Lantern] No active tab for keyboard shortcut.');
+            console.error('[Sunlit] No active tab for keyboard shortcut.');
             return;
         }
         // Only in Google Docs (no page selection there) is the copied text read;
-        // everywhere else Lantern never looks at the clipboard.
+        // everywhere else Sunlit never looks at the clipboard.
         const docs = isGoogleDocsUrl(tab.url);
         toggleRead(
             async () => {
@@ -2014,7 +2014,7 @@ chrome.commands.onCommand.addListener(function(command) {
             docs ? READ_ERRORS.no_copied_text : READ_ERRORS.no_text,
             tab.url,
             tab.id
-        ).catch(error => console.error('[Lantern] Failed to get text for keyboard shortcut:', error));
+        ).catch(error => console.error('[Sunlit] Failed to get text for keyboard shortcut:', error));
     });
 });
 
@@ -2072,7 +2072,7 @@ async function synthesizeChunk(session, text, index) {
     const { connectionMode, relayUrl, baseUrl } = session.settings;
     // This browser's id goes with every read id, so the server only drops
     // work for a read that THIS browser replaced.
-    const clientId = await LanternApi.clientId().catch(() => null);
+    const clientId = await SunlitApi.clientId().catch(() => null);
     let apiUrl, bodyPayload;
 
     if (connectionMode === 'relay') {
@@ -2099,7 +2099,7 @@ async function synthesizeChunk(session, text, index) {
 
     const label = `chunk ${index + 1}/${session.chunks.length}`;
     const startedAt = Date.now();
-    console.log(`[Lantern] ${label}: ${connectionMode} request to ${apiUrl} (${text.length} chars)`);
+    console.log(`[Sunlit] ${label}: ${connectionMode} request to ${apiUrl} (${text.length} chars)`);
 
     let response;
     try {
@@ -2119,7 +2119,7 @@ async function synthesizeChunk(session, text, index) {
         throw unreachable;
     }
 
-    console.log(`[Lantern] ${label}: status=${response.status}, content-type=${response.headers.get('content-type')}, ${Date.now() - startedAt} ms`);
+    console.log(`[Sunlit] ${label}: status=${response.status}, content-type=${response.headers.get('content-type')}, ${Date.now() - startedAt} ms`);
     ensureRelayAuthenticated(response, relayUrl);
     let errorBody = null;
     if (response.status === 409 || response.status === 503) {

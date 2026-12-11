@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en-US" data-theme="dark" data-font="lexend" data-size="0">
+<html lang="en-US" data-theme="dark" data-font="atkinson" data-size="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Questions and answers. Lantern Reader</title>
-<meta name="description" content="Plain answers about Lantern Reader: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
-<meta name="theme-color" content="#0E141B">
-<meta property="og:title" content="Questions and answers. Lantern Reader">
-<meta property="og:description" content="Plain answers about Lantern Reader: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
+<title>Questions and answers. Sunlit</title>
+<meta name="description" content="Plain answers about Sunlit: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
+<meta name="theme-color" content="#1F3A2E">
+<meta property="og:title" content="Questions and answers. Sunlit">
+<meta property="og:description" content="Plain answers about Sunlit: is it free, is it private, which computers it works on, why the Hugging Face step exists, and who made the voices.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lanternreader.net/faq.html">
 <meta property="og:image" content="https://lanternreader.net/assets/img/og.png">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
 <!-- No analytics. No trackers. No cookies. Nothing on this site is loaded from another server. -->
 <script>
@@ -56,20 +58,20 @@
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/><path d="M12 11v4.5M10 13.8l2 2 2-2"/></symbol>
   <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.4" fill="currentColor"/></symbol>
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9.5 4.5h5v3a2 2 0 1 0 4 0h1v6h-1.5a2 2 0 1 0 0 4H19.5v2h-15v-6h1.5a2 2 0 1 0 0-4H4.5v-5z"/></symbol>
-  <symbol id="lr-mark" viewBox="14 4 36 54"><path d="M23 15a9 9 0 0 1 18 0" fill="none" stroke="#F0A93A" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="15" width="24" height="6" rx="3" fill="#F0A93A"/><rect x="18" y="23" width="28" height="26" rx="9" fill="#FFD68F"/><path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#1A1206"/><rect x="21" y="51" width="22" height="5" rx="2.5" fill="#F0A93A"/></symbol>
+  <symbol id="lr-mark" viewBox="15 24 70 70"><path d="M27 55a23 23 0 0 1 46 0z" style="fill:var(--mark-sun,#F2A07B)"/><path d="M20 66h60M20 80h42" fill="none" style="stroke:var(--mark-ink,#FBF7EF)" stroke-width="7" stroke-linecap="round"/></symbol>
 </svg>
 
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html">
       <svg aria-hidden="true"><use href="#lr-mark"/></svg>
-      <span>Lantern Reader</span>
+      <span>Sunlit</span>
     </a>
     <nav class="nav" aria-label="Main">
       <ul>
         <li><a href="index.html#what">What it does</a></li>
         <li><a href="index.html#why-free">Why it is free</a></li>
-        <li><a href="index.html#install">How to install</a></li>
+        <li><a href="index.html#get-started">Get started</a></li>
         <li><a href="index.html#privacy">Privacy</a></li>
         <li><a href="faq.html" aria-current="page">Questions</a></li>
       </ul>
@@ -88,7 +90,8 @@
         <div class="opts-group">
           <span class="opts-label" id="lab-font">Letters</span>
           <div class="seg seg--stack" role="group" aria-labelledby="lab-font">
-            <button type="button" class="f-lexend" data-set-font="lexend" aria-pressed="true"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>Lexend</button>
+            <button type="button" class="f-atkinson" data-set-font="atkinson" aria-pressed="true"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>Atkinson Hyperlegible</button>
+            <button type="button" class="f-lexend" data-set-font="lexend" aria-pressed="false"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>Lexend</button>
             <button type="button" class="f-dys" data-set-font="dyslexic" aria-pressed="false"><svg class="i i--sm tick" aria-hidden="true"><use href="#i-check"/></svg>OpenDyslexic</button>
           </div>
         </div>
@@ -132,7 +135,7 @@
         <li><a href="#private">Is my reading private?</a></li>
         <li><a href="#computers">What computers does it work on?</a></li>
         <li><a href="#internet">Does it need the internet?</a></li>
-        <li><a href="#own-server">Can I run Lantern on another computer in my house?</a></li>
+        <li><a href="#own-server">Can I run Sunlit on another computer in my house?</a></li>
         <li><a href="#own-voice">Can I use my own voice?</a></li>
         <li><a href="#consent">How do I add a voice safely?</a></li>
         <li><a href="#hugging-face">Why do I need a Hugging Face account?</a></li>
@@ -153,10 +156,10 @@
       <section class="qa" id="private">
         <h2>Is my reading private?</h2>
         <p class="short">Yes. It happens on your computer.</p>
-        <p>The words you read go from your browser to the Lantern app on the same computer. They never go to us.</p>
+        <p>The words you read go from your browser to the Sunlit app on the same computer. They never go to us.</p>
         <p>Nothing leaves your computer unless you choose to use <a href="#own-server">your own server</a>.</p>
         <ul class="dots">
-          <li>No Lantern account.</li>
+          <li>No Sunlit account.</li>
           <li>No tracking of what you read.</li>
           <li>Voices you add stay on your computer.</li>
         </ul>
@@ -174,14 +177,14 @@
       <section class="qa" id="internet">
         <h2>Does it need the internet?</h2>
         <p class="short">Only to set up. Then no.</p>
-        <p>The first time you open it, Lantern downloads its voices. If you choose a new language, it downloads that language once.</p>
+        <p>The first time you open it, Sunlit downloads its voices. If you choose a new language, it downloads that language once.</p>
         <p>After that, it reads with the internet switched off. Of course, you still need the internet to open web pages.</p>
       </section>
 
       <section class="qa" id="own-server">
-        <h2>Can I run Lantern on another computer in my house?</h2>
+        <h2>Can I run Sunlit on another computer in my house?</h2>
         <p class="short">Yes. It is an advanced option called Relay.</p>
-        <p>Most people never need this. Lantern normally does the reading on the same computer you read on.</p>
+        <p>Most people never need this. Sunlit normally does the reading on the same computer you read on.</p>
         <p>But maybe you have a faster computer at home, and a small laptop for school. With Relay, the big computer does the reading and the laptop plays the sound.</p>
         <ul class="dots">
           <li>The words you read are sent only to a server you run, such as your own PC.</li>
@@ -194,7 +197,7 @@
       <section class="qa" id="own-voice">
         <h2>Can I use my own voice?</h2>
         <p class="short">Yes. It takes about 30 seconds.</p>
-        <p>Press &ldquo;Add a voice&rdquo;. Lantern shows you a few short lines. Read them out loud. It can read each line to you first, so you only need to say it back.</p>
+        <p>Press &ldquo;Add a voice&rdquo;. Sunlit shows you a few short lines. Read them out loud. It can read each line to you first, so you only need to say it back.</p>
         <p>You can also use a recording you already have. One person talking, in a quiet room, works best.</p>
         <p>Copying a voice needs one extra free step the first time. <a href="#hugging-face">Here is why</a>.</p>
       </section>
@@ -208,14 +211,14 @@
           <li>Tell them what it is for: helping you, or your child, to read.</li>
           <li>If they change their mind, delete the voice. It takes one tap.</li>
         </ul>
-        <p>Never use a voice to trick someone, or to pretend to be that person. Lantern asks you to check a box to say you have permission before it saves a voice.</p>
+        <p>Never use a voice to trick someone, or to pretend to be that person. Sunlit asks you to check a box to say you have permission before it saves a voice.</p>
         <p>For a child&rsquo;s voice, a parent or guardian should say yes.</p>
       </section>
 
       <section class="qa" id="hugging-face">
         <h2>Why do I need a Hugging Face account?</h2>
         <p class="short">Only to copy a voice. It is free, and the installer helps you.</p>
-        <p>The part of Lantern that can copy a voice was made by a research lab called Kyutai. They share it on a website called Hugging Face. Think of it as a library for this kind of software.</p>
+        <p>The part of Sunlit that can copy a voice was made by a research lab called Kyutai. They share it on a website called Hugging Face. Think of it as a library for this kind of software.</p>
         <p>Kyutai asks everyone to agree to their rules before downloading it. The rules are fair:</p>
         <ul class="dots">
           <li>Only copy a voice when that person has said yes.</li>
@@ -226,9 +229,9 @@
           <li><span>The installer opens the Hugging Face page for you.</span></li>
           <li><span>You make a free account, or sign in if you have one.</span></li>
           <li><span>You press &ldquo;Agree&rdquo; on Kyutai&rsquo;s rules.</span></li>
-          <li><span>Lantern downloads the voice part. You only do this once.</span></li>
+          <li><span>Sunlit downloads the voice part. You only do this once.</span></li>
         </ol>
-        <p>We never see your password. You type it on the Hugging Face website, not into Lantern.</p>
+        <p>We never see your password. You type it on the Hugging Face website, not into Sunlit.</p>
         <p>Not ready for this step? That is fine. The starter voices work even before you do it. You can come back to it later.</p>
       </section>
 
@@ -236,20 +239,20 @@
         <h2>Which languages can it read?</h2>
         <p class="short">Seven, so far.</p>
         <p>English, Spanish, French, German, Italian, Portuguese and Dutch.</p>
-        <p>Lantern can also change a page from one of these languages into another, then read it aloud. This happens on your computer too.</p>
+        <p>Sunlit can also change a page from one of these languages into another, then read it aloud. This happens on your computer too.</p>
       </section>
 
       <section class="qa" id="credits">
         <h2>Who made the voices and models?</h2>
         <p class="short">Generous people who share their work. Thank you to all of them.</p>
-        <p>Lantern Reader stands on the work of others. Each piece has a license, which is the set of rules for sharing it.</p>
+        <p>Sunlit stands on the work of others. Each piece has a license, which is the set of rules for sharing it.</p>
         <ul class="credits">
           <li><b>Speech: Kyutai Pocket TTS</b><span>The model that turns words into a natural voice. License: CC-BY-4.0.</span></li>
           <li><b>Translation: Helsinki-NLP opus-mt</b><span>The models that change one language into another. Licenses: Apache-2.0 and CC-BY-4.0.</span></li>
           <li><b>Starter voices: VCTK</b><span>A set of recorded voices from the University of Edinburgh. License: CC-BY-4.0.</span></li>
           <li><b>Starter voices: Voice-Zero and the Voice Donation Project</b><span>Voices given freely by their owners. License: CC0.</span></li>
           <li><b>Starter voice: Alba MacKenna</b><span>License: CC-BY-4.0.</span></li>
-          <li><b>Fonts: OpenDyslexic, Lexend and Atkinson Hyperlegible</b><span>Letters designed to be easier to read. License: SIL Open Font License.</span></li>
+          <li><b>Fonts: Atkinson Hyperlegible, Young Serif, OpenDyslexic and Lexend</b><span>Letters designed to be easier to read. License: SIL Open Font License.</span></li>
           <li><b>Clean page: Mozilla Readability</b><span>Finds the main story on a busy page. License: Apache-2.0.</span></li>
         </ul>
       </section>
@@ -257,7 +260,7 @@
       <section class="qa" id="open-source">
         <h2>Is it open source?</h2>
         <p class="short">Yes. MIT license.</p>
-        <p>&ldquo;Open source&rdquo; means anyone can look at how Lantern Reader is built. Nothing is hidden. People who know about software can check that it does what we say.</p>
+        <p>&ldquo;Open source&rdquo; means anyone can look at how Sunlit is built. Nothing is hidden. People who know about software can check that it does what we say.</p>
         <p>For developers: <a href="https://github.com/psdwizzard/Lantern-Reader" rel="noopener">the source code is on GitHub</a>.</p>
       </section>
     </div>
@@ -268,8 +271,8 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#lr-mark"/></svg><span>Lantern Reader</span></a>
-        <p>Light the way to reading. A free, private read-aloud tool for people who find reading hard.</p>
+        <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#lr-mark"/></svg><span>Sunlit</span></a>
+        <p>Read with ease. A free, private read-aloud tool for people who find reading hard.</p>
         <p class="made"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Made with care for every reader.</p>
       </div>
       <nav aria-label="Footer">
@@ -277,7 +280,7 @@
         <ul>
           <li><a href="index.html#what">What it does</a></li>
           <li><a href="index.html#why-free">Why it is free</a></li>
-          <li><a href="index.html#install">How to install</a></li>
+          <li><a href="index.html#get-started">Get started</a></li>
           <li><a href="index.html#privacy">Privacy</a></li>
           <li><a href="faq.html">Questions and answers</a></li>
         </ul>
@@ -293,7 +296,7 @@
       </div>
     </div>
     <div class="legal">
-      <p>Lantern Reader is free, open source software under the MIT license. Speech by Kyutai Pocket TTS (CC-BY-4.0). Translation by Helsinki-NLP opus-mt (Apache-2.0 and CC-BY-4.0). Starter voices from VCTK (CC-BY-4.0), Voice-Zero and the Voice Donation Project (CC0), and Alba MacKenna (CC-BY-4.0). Lexend and OpenDyslexic fonts under the SIL Open Font License.</p>
+      <p>Sunlit is free, open source software under the MIT license. Speech by Kyutai Pocket TTS (CC-BY-4.0). Translation by Helsinki-NLP opus-mt (Apache-2.0 and CC-BY-4.0). Starter voices from VCTK (CC-BY-4.0), Voice-Zero and the Voice Donation Project (CC0), and Alba MacKenna (CC-BY-4.0). Atkinson Hyperlegible, Young Serif, Lexend and OpenDyslexic fonts under the SIL Open Font License.</p>
       <p>This website uses no cookies, no analytics and no trackers.</p>
     </div>
   </div>
@@ -309,7 +312,7 @@
     <span class="mini-speed" id="player-speed" aria-live="polite">1&times;</span>
     <button class="mini-b" type="button" id="player-faster" aria-label="Faster"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
   </div>
-  <p class="player-note">This is your browser&rsquo;s own voice. Lantern Reader sounds far more natural.</p>
+  <p class="player-note">This is your browser&rsquo;s own voice. Sunlit sounds far more natural.</p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 

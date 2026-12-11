@@ -223,7 +223,7 @@ function startNext(s) {
     };
     clip.audio.onended = advance;
     clip.audio.onerror = () => {
-        console.error('[Lantern] Could not play a clip:', clip.audio.error);
+        console.error('[Sunlit] Could not play a clip:', clip.audio.error);
         advance();
     };
     applySpeed(clip.audio);
@@ -246,7 +246,7 @@ function startNext(s) {
             stopSession();
             throw error;
         }
-        console.error('[Lantern] Could not start a clip:', error);
+        console.error('[Sunlit] Could not start a clip:', error);
         advance();
     });
 }
@@ -318,7 +318,7 @@ function resume() {
     s.paused = false;
     if (s.current) {
         applySpeed(s.current.audio);
-        return s.current.audio.play().catch(error => console.error('[Lantern] Could not resume:', error));
+        return s.current.audio.play().catch(error => console.error('[Sunlit] Could not resume:', error));
     }
     return startNext(s).catch(() => {});
 }
@@ -344,7 +344,7 @@ function readClipboard() {
         const ok = document.execCommand('paste');
         return { ok, text: ok ? box.value : '' };
     } catch (error) {
-        console.error('[Lantern] Clipboard read failed:', error);
+        console.error('[Sunlit] Clipboard read failed:', error);
         return { ok: false, text: '' };
     } finally {
         box.remove();
@@ -358,7 +358,7 @@ function writeClipboard(text) {
         box.select();
         return document.execCommand('copy');
     } catch (error) {
-        console.error('[Lantern] Clipboard write failed:', error);
+        console.error('[Sunlit] Clipboard write failed:', error);
         return false;
     } finally {
         box.remove();

@@ -1,16 +1,16 @@
-// Lantern Reader popup (spec section 5): Play/Pause/Stop, the voice picker,
+// Sunlit popup (spec section 5): Play/Pause/Stop, the voice picker,
 // speed, "Read in", the per-site voice switch, reading state and the
-// "Your lantern has gone out" state. Settings live in LanternSettings (sync).
+// "Sunlit isn’t running" state. Settings live in SunlitSettings (sync).
 (function () {
     const $ = id => document.getElementById(id);
-    const S = window.LanternSettings;
-    const V = window.LanternVoices;
-    const API = window.LanternApi;
+    const S = window.SunlitSettings;
+    const V = window.SunlitVoices;
+    const API = window.SunlitApi;
 
     // English names for sentences ("Spanish needs a one-time download"); the
     // select itself shows each language in its own language.
     const LANG_EN = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', nl: 'Dutch' };
-    const HELP_TEXT = 'Your lantern has gone out. Open the Lantern app on this computer, then try again.';
+    const HELP_TEXT = 'Sunlit isn’t running. Open the Sunlit app on this computer, then try again.';
     const libraryUrl = hash => chrome.runtime.getURL('library.html') + (hash || '');
 
     const state = {
@@ -139,19 +139,19 @@
         let title = '', text = '', kind = 'warn', actions = false, keepStatus = false;
         const serverDown = state.serverOk === false || state.read.error === 'server_unreachable';
         if (serverDown) {
-            title = 'Your lantern has gone out';
-            text = 'Open the Lantern app on this computer, then try again.';
+            title = 'Sunlit isn’t running';
+            text = 'Open the Sunlit app on this computer, then try again.';
             actions = true;
         } else if (state.playError === 'no_text') {
             title = 'No words picked';
             text = 'Select some words first.';
             kind = 'ok';
         } else if (state.playError === 'page_not_allowed' || state.playError === 'no_tab') {
-            title = 'Lantern can’t read this page';
+            title = 'Sunlit can’t read this page';
             text = 'Try another tab.';
         } else if (state.read.phase === 'error' && state.read.message) {
             // A read stopped early: say why, in the background's short words.
-            title = 'Lantern stopped reading';
+            title = 'Sunlit stopped reading';
             text = state.read.message;
         } else if (state.previewError) {
             title = 'We couldn’t play that';
@@ -299,9 +299,18 @@
         else { state.playError = 'page_not_allowed'; render(); }
     }
 
+    // Local and private pages (localhost, 127.0.0.1, a bare IP, file:, new tab) get no
+    // per-site switch: a raw address means nothing to a reader.
+    function isPlainSite(host) {
+        if (!host) return false;
+        if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return false;
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':') || host.startsWith('[')) return false;
+        return host.includes('.');
+    }
+
     function renderSite() {
         const row = $('siteRow');
-        if (!state.site) { row.hidden = true; return; }
+        if (!isPlainSite(state.site)) { row.hidden = true; return; }
         row.hidden = false;
         const rule = siteRule();
         $('siteName').textContent = rule ? rule.site : state.site;
@@ -614,7 +623,7 @@
                 $('pkSearch').focus();
             });
             const message = state.serverOk === false
-                ? 'We can’t see your voices while your lantern is out.'
+                ? 'We can’t see your voices while Sunlit isn’t running.'
                 : 'No voices match.';
             nodes.push(el('div', { class: 'lr-empty pk-empty' }, [icon('search'), el('p', { text: message }), state.serverOk === false ? null : reset]));
             announce(message);
@@ -766,7 +775,7 @@
             await loadVoices();
         } catch (error) {
             state.serverOk = false;
-            $('noticeText').textContent = 'It is still out. Open the Lantern app on this computer, then try again.';
+            $('noticeText').textContent = 'Sunlit still isn’t running. Open the Sunlit app on this computer, then try again.';
         } finally {
             button.removeAttribute('aria-busy');
         }
@@ -816,7 +825,7 @@
     }
 
     async function init() {
-        window.LanternLook.start();
+        window.SunlitLook.start();
         state.settings = await S.getSettings();
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
         state.tab = tab || null;
@@ -881,5 +890,5 @@
         render();
     });
 
-    init().catch(error => console.error('[Lantern] Popup failed to start:', error));
+    init().catch(error => console.error('[Sunlit] Popup failed to start:', error));
 })();

@@ -1,4 +1,4 @@
-// Lantern Reader audio helpers for the Add-a-voice wizard.
+// Sunlit audio helpers for the Add-a-voice wizard.
 // Everything runs in the browser, so the server never needs ffmpeg:
 // decode any file Chrome can play, make it mono, check it, trim it and
 // write a 16-bit PCM WAV.
@@ -214,5 +214,5 @@
         return out;
     }
 
-    root.LanternWav = { TARGET_RATE, decode, resample, encodeWav, analyze, cutSilences, bestWindow, louder, bars, slice, concat };
+    root.SunlitWav = { TARGET_RATE, decode, resample, encodeWav, analyze, cutSilences, bestWindow, louder, bars, slice, concat };
 })(typeof self !== 'undefined' ? self : window);

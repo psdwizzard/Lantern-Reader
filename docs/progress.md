@@ -1,6 +1,6 @@
 # Progress
 
-Plan: `docs/plan.md` (v2, Lantern Reader). Design: `docs/design/spec.md` + `docs/design/mockups/`.
+Plan: `docs/plan.md` (v2, written as Lantern Reader; product is now **Sunlit**). Design: `docs/design/spec.md` + `docs/design/mockups/`.
 
 ## Done (2026-12-09)
 - [x] Reading fixes: a new selection stops the old read (server drops superseded chunks, 409); right-click always restarts; per-site voices (first version, Sites tab, being replaced by the new UI)
@@ -22,7 +22,15 @@ Plan: `docs/plan.md` (v2, Lantern Reader). Design: `docs/design/spec.md` + `docs
 - [x] Phase 6 macOS: menu-bar app + first-run setup + DMG (`installer/macos/build.sh` -> `dist/`), tested end to end on port 8040 (80 s, ~470 MB, 1.4 GB on disk)
 - [x] Independent review (20 findings) fixed: server requires `X-Lantern: 1` + allowed Origin, no downloads outside `/languages/{code}/prepare`, per-client superseding, path validation, num2words overflow, `>>por<<` for en->pt, metadata locks; extension: one read at a time, resume after long pause / SW restart, clipboard only on Google Docs (offscreen), safe dictionary regex, error messages for failed reads, per-key sync migration + "Couldn't save", shared baseUrl, no translating unsupported languages, dynamic web-accessible fonts, isTrusted checks, one shared preview player. Server tests: 13 passing
 
+## Done (2026-12-12)
+- [x] Website live over HTTPS at lanternreader.net
+- [x] Renamed to **Sunlit** after a name clash with lanternreader.com, with names vetted for domains, app stores and trademarks
+- [x] Bookcloth identity (`docs/design/sunlit/`) applied to the extension, site and Mac app; design-review fixes done
+
 ## Not started / open
+- [ ] Kenneth buys sunlitreader.com. Then: move the Pages custom domain and DNS, rename the GitHub repo to Sunlit, and update the URLs (README, site, CREDITS, the Kyutai email)
+- [ ] Trademark attorney check on "Sunlit"
+- [ ] Real-Chrome test of the redesigned extension
 - [ ] Load the updated extension in Chrome and test end to end (browser-only parts untested: offscreen clipboard, 30 s pause, SW restart, dynamic font URLs, mini-player messages)
 - [ ] Phase 6 Windows installer + tray app (test on Kenneth's PC); Chrome Web Store listing
 - [ ] Server `CACHE_DIR` env var (the Mac app currently runs a copy of the server from Application Support)

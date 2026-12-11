@@ -1,4 +1,4 @@
-/* Lantern Reader website. Plain script: no modules, no network requests, no tracking.
+/* Sunlit website. Plain script: no modules, no network requests, no tracking.
    Everything here is optional polish. The pages read fine with JavaScript off. */
 (function () {
   'use strict';
@@ -19,7 +19,7 @@
     $all('[data-set-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === t)); });
     $all('.theme-btn').forEach(function (b) { b.setAttribute('aria-label', t === 'dark' ? 'Switch to light colors' : 'Switch to dark colors'); });
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'dark' ? '#0E141B' : '#FAF6EE');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#1F3A2E' : '#FBF7EF');   /* mirrors extension/ui/tokens.css */
   }
   function applyFont(f) {
     root.setAttribute('data-font', f);
@@ -35,7 +35,7 @@
   }
 
   var theme = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-  var font = root.getAttribute('data-font') === 'dyslexic' ? 'dyslexic' : 'lexend';
+  var font = /^(dyslexic|lexend)$/.test(root.getAttribute('data-font') || '') ? root.getAttribute('data-font') : 'atkinson';
   var size = parseInt(root.getAttribute('data-size') || '0', 10) || 0;
   applyTheme(theme); applyFont(font); size = applySize(size);
 
@@ -98,7 +98,42 @@
         if (b.getAttribute('data-os') !== os) b.classList.remove('btn--primary');
       });
     }
-    if (os === 'mobile') $all('[data-mobile-note]').forEach(function (n) { n.hidden = false; });
+    if (os === 'mobile') {
+      $all('[data-mobile-note]').forEach(function (n) { n.hidden = false; });
+      $all('[data-desktop-only]').forEach(function (n) { n.hidden = true; });
+    }
+  })();
+
+  /* ---------- On a phone: send the link to a computer ----------
+     navigator.share where the phone has it (https only), else copy the link. */
+  (function () {
+    var btns = $all('[data-share-link]');
+    if (!btns.length) return;
+    var url = 'https://lanternreader.net/';
+    var canShare = typeof navigator.share === 'function' && window.isSecureContext;
+    btns.forEach(function (b) {
+      var label = $('[data-share-label]', b);
+      if (label) label.textContent = canShare ? 'Send the link to my computer' : 'Copy the link';
+      b.addEventListener('click', function () {
+        if (canShare) {
+          navigator.share({ title: 'Sunlit', text: 'Sunlit reads any page aloud. Open this on a computer.', url: url })
+            .catch(function () { /* closed the share sheet: fine */ });
+          return;
+        }
+        copy(url).then(function () { say('Link copied. Paste it in an email or message to yourself.'); },
+          function () { say('Copy this link: lanternreader.net'); });
+      });
+    });
+    function copy(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (resolve, reject) {
+        var t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        t.remove(); if (ok) resolve(); else reject();
+      });
+    }
   })();
 
   /* ---------- Hero picture: words light up as they are "read" ---------- */
@@ -147,7 +182,7 @@
     function missing() {
       play.hidden = true;
       var p = $('#reel-msg');
-      if (p) p.textContent = 'The video is on its way. For now, scroll down to see what Lantern Reader can do.';
+      if (p) p.textContent = 'The video is on its way. For now, scroll down to see what Sunlit can do.';
       cover.hidden = false;
       vid.removeAttribute('controls');
     }
@@ -166,7 +201,7 @@
 
   /* ---------- Listen to this page ----------
      A small taste of the real thing, using the voice built into the browser.
-     Nothing is sent anywhere. Lantern Reader itself uses much more natural voices. */
+     Nothing is sent anywhere. Sunlit itself uses much more natural voices. */
   var synth = window.speechSynthesis;
   var canSpeak = !!(synth && window.SpeechSynthesisUtterance);
   var player = $('#player');
@@ -275,7 +310,7 @@
       if (my !== session) return;
       if (ev.error === 'interrupted' || ev.error === 'canceled') return;
       stopReading();
-      say('Your browser could not read this page aloud. Lantern Reader itself does not need the browser voice.');
+      say('Your browser could not read this page aloud. Sunlit itself does not need the browser voice.');
     };
     playing = true;
     updatePlayer();

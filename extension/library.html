@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Library · Lantern Reader</title>
+<title>Voice Library · Sunlit</title>
 <link rel="icon" href="ui/logo.svg">
 <script src="ui/look.js"></script>
 <link rel="stylesheet" href="ui/fonts.css">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-<symbol id="lr-mark" viewBox="14 4 36 54"><path d="M23 15a9 9 0 0 1 18 0" fill="none" stroke="#F0A93A" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="15" width="24" height="6" rx="3" fill="#F0A93A"/><rect x="18" y="23" width="28" height="26" rx="9" fill="#FFD68F"/><path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#1A1206"/><rect x="21" y="51" width="22" height="5" rx="2.5" fill="#F0A93A"/></symbol>
+<symbol id="lr-mark" viewBox="15 24 70 70"><path d="M27 55a23 23 0 0 1 46 0z" style="fill:var(--lr-mark-sun,#F2A07B)"/><path d="M20 66h60M20 80h42" fill="none" style="stroke:var(--lr-mark-ink,#FBF7EF)" stroke-width="7" stroke-linecap="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
@@ -60,7 +60,7 @@
 <a class="skip" href="#main">Skip to the voices</a>
 
 <header class="lr-topbar">
-  <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+  <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Sunlit</span>
   <h1>Voice Library</h1>
   <div class="lr-end">
     <div class="lr-seg" role="tablist" aria-label="Show">
@@ -86,7 +86,7 @@
     <section id="view-mixes" role="tabpanel" aria-labelledby="tab-mixes" hidden>
       <div class="say mix-intro">
         <button class="lr-hear lr-hear--say" type="button" id="say-mixes" aria-label="Hear what a mix is"><svg class="lr-i" aria-hidden="true"><use href="#i-sound"/></svg></button>
-        <span>A mix is a group of voices. Each time you press play, Lantern picks one of them.</span>
+        <span>A mix is a group of voices. Each time you press play, Sunlit picks one of them.</span>
       </div>
       <h2 class="count" id="mix-count" aria-live="polite"></h2>
       <div class="grid" id="mix-grid" role="list" aria-label="Mixes"></div>

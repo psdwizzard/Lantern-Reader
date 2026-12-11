@@ -19,7 +19,7 @@ def server(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def client(server):
-    return TestClient(server.app, headers={"X-Lantern": "1"})
+    return TestClient(server.app, headers={"X-Sunlit": "1"})
 
 
 def test_language_codes_and_errors(client, server):

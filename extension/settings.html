@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern Reader · Settings</title>
+<title>Sunlit · Settings</title>
 <link rel="icon" href="images/icon32.png">
 <link rel="stylesheet" href="ui/fonts.css">
 <link rel="stylesheet" href="ui/tokens.css">
@@ -16,7 +16,7 @@
 <script src="ui/icons.js"></script>
 
 <header class="lr-topbar">
-  <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+  <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Sunlit</span>
   <h1>Settings</h1>
   <span class="lr-sync" id="syncLine" title="Voices stay on this computer." role="status">
     <svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-cloud"/></svg><span id="syncText">Saved. Your settings follow you to your other computers.</span>
@@ -46,7 +46,7 @@
         <button class="lr-btn" type="button" data-library="#add"><svg class="lr-i" aria-hidden="true"><use href="#i-plus"/></svg>Add a voice</button>
         <button class="lr-btn lr-btn--ghost" type="button" data-library="#mixes"><svg class="lr-i" aria-hidden="true"><use href="#i-mix"/></svg>Mixes</button>
       </div>
-      <p class="lr-hint">A mix is a group of voices. Lantern picks one each time.</p>
+      <p class="lr-hint">A mix is a group of voices. Sunlit picks one each time.</p>
     </section>
 
     <!-- Reading help -->
@@ -80,7 +80,7 @@
 
     <!-- Tricky words (pronunciation dictionary) -->
     <section class="lr-card sec" id="words" aria-labelledby="h-words">
-      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-dict"/></svg><div><h2 id="h-words">Tricky words</h2><p>Teach Lantern how to say a name or word.</p></div></div>
+      <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-dict"/></svg><div><h2 id="h-words">Tricky words</h2><p>Teach Sunlit how to say a name or word.</p></div></div>
       <div class="lr-stack" id="dictRows"></div>
       <form class="dict-row" id="dictAdd" role="group" aria-label="New word">
         <input class="lr-input" id="newWord" placeholder="Word" aria-label="Word" autocomplete="off" spellcheck="false">
@@ -95,7 +95,7 @@
     <section class="lr-card sec" id="sites" aria-labelledby="h-sites">
       <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-site"/></svg><div><h2 id="h-sites">Site voices</h2><p>These sites always use their own voice.</p></div></div>
       <div id="siteRows"></div>
-      <p class="lr-hint">To add one, open Lantern on that site and turn on “Always use this voice”.</p>
+      <p class="lr-hint">To add one, open Sunlit on that site and turn on “Always use this voice”.</p>
     </section>
 
     <!-- Keyboard shortcut -->
@@ -110,8 +110,8 @@
       <div class="sec-head"><svg class="lr-i" aria-hidden="true"><use href="#i-plug"/></svg><div><h2 id="h-server">Connection</h2>
         <p class="lr-row status-line" role="status"><span class="dot" id="serverDot"></span><span id="serverText">Checking…</span></p></div></div>
       <div class="lr-row wrap" id="serverActions" hidden>
-        <button class="lr-btn lr-btn--primary lr-btn--sm" type="button" id="relight">Light it again</button>
-        <button class="lr-btn lr-btn--sm lr-btn--ghost" type="button" id="hearServerHelp" aria-pressed="false" data-say="Your lantern has gone out. Open the Lantern app on this computer, then try again."><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Hear help</button>
+        <button class="lr-btn lr-btn--primary lr-btn--sm" type="button" id="relight">Try again</button>
+        <button class="lr-btn lr-btn--sm lr-btn--ghost" type="button" id="hearServerHelp" aria-pressed="false" data-say="Sunlit isn’t running. Open the Sunlit app on this computer, then try again."><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg>Hear help</button>
       </div>
       <details class="adv" id="adv">
         <summary><svg class="lr-i lr-i--sm chev" aria-hidden="true"><use href="#i-right"/></svg>For grown-ups: advanced</summary>
@@ -136,26 +136,28 @@
     <!-- About -->
     <section class="lr-card sec" id="about" aria-labelledby="h-about">
       <div class="about">
-        <button class="logo-btn" type="button" id="aboutLogo" aria-label="Lantern Reader"><svg aria-hidden="true"><use href="#lr-logo"/></svg></button>
-        <div><h2 id="h-about">Lantern Reader</h2><p class="tagline">Light the way to reading.</p><p class="lr-hint" id="version">Free. Private. No account.</p></div>
+        <button class="logo-btn" type="button" id="aboutLogo" aria-label="Sunlit"><svg aria-hidden="true"><use href="#lr-logo"/></svg></button>
+        <div><h2 id="h-about">Sunlit</h2><p class="tagline">Read with ease.</p><p class="lr-hint" id="version">Free. Private. No account.</p></div>
       </div>
       <p>Everything happens on your computer. Nothing you read is sent anywhere.</p>
 
       <div class="about-block">
         <h3>Why we built this</h3>
         <!-- PLACEHOLDER for the founder to edit: "Why we built this". Keep it to 3-4 short, warm sentences. -->
-        <p class="why">Lantern was made by someone who could not read until he was twelve. He remembers how hard words felt, and how much a kind voice helped. So Lantern is free, forever. It runs on your own computer, needs no account, and keeps what you read private.</p>
+        <p class="why">Sunlit was made by someone who could not read until he was twelve. He remembers how hard words felt, and how much a kind voice helped. So Sunlit is free, forever. It runs on your own computer, needs no account, and keeps what you read private.</p>
       </div>
 
-      <div class="about-block">
-        <h3>What makes it work</h3>
+      <details class="adv credits-more about-block">
+        <summary><svg class="lr-i lr-i--sm chev" aria-hidden="true"><use href="#i-right"/></svg>Credits and licenses</summary>
+        <div>
         <ul class="credits">
           <li><b>Voices:</b> Kyutai Pocket TTS. Model weights under CC-BY-4.0.</li>
           <li><b>Reading in other languages:</b> MarianMT “opus-mt” models by Helsinki-NLP. Apache-2.0 and CC-BY-4.0.</li>
-          <li><b>Letters:</b> OpenDyslexic, Lexend and Atkinson Hyperlegible. SIL Open Font License.</li>
+          <li><b>Letters:</b> Atkinson Hyperlegible, Young Serif, OpenDyslexic and Lexend. SIL Open Font License.</li>
           <li><b>Starter voices:</b> VCTK (CC-BY-4.0), Voice-Zero from LibriVox (CC0), the Voice Donation Project (CC0) and Alba MacKenna (CC-BY-4.0).</li>
         </ul>
-      </div>
+        </div>
+      </details>
 
       <p class="lr-row sync-note"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-cloud"/></svg>Settings sync across your computers through Chrome. Voices stay on this computer.</p>
       <p class="lr-sr" id="aboutLive" aria-live="polite"></p>

@@ -21,7 +21,7 @@ def server(tmp_path_factory):
 
 @pytest.fixture
 def client(server):
-    with TestClient(server.app, headers={"X-Lantern": "1"}) as client:
+    with TestClient(server.app, headers={"X-Sunlit": "1"}) as client:
         yield client
 
 

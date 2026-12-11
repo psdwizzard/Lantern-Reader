@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds "dist/Lantern Reader.app" and "dist/Lantern-Reader-<version>.dmg" from the command line.
+# Builds "dist/Sunlit.app" and "dist/Sunlit-<version>.dmg" from the command line.
 # Needs only the Xcode Command Line Tools (swiftc, codesign, hdiutil, iconutil). No Xcode GUI.
 #
 # Usage:
@@ -15,19 +15,19 @@
 #   1. Join the Apple Developer Program, create a "Developer ID Application" certificate in Xcode
 #      or at developer.apple.com, and check it with:  security find-identity -v -p codesigning
 #   2. Store notarization credentials once:
-#        xcrun notarytool store-credentials lantern-notary --apple-id YOU@EXAMPLE.COM --team-id TEAMID
+#        xcrun notarytool store-credentials sunlit-notary --apple-id YOU@EXAMPLE.COM --team-id TEAMID
 #      (it asks for an app-specific password from appleid.apple.com)
-#   3. Build:  installer/macos/build.sh --sign "Developer ID Application: NAME (TEAMID)" --notarize lantern-notary
+#   3. Build:  installer/macos/build.sh --sign "Developer ID Application: NAME (TEAMID)" --notarize sunlit-notary
 #   Without this, an ad-hoc signed app downloaded from the web needs System Settings → Privacy &
 #   Security → "Open Anyway" the first time.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-SRC="$HERE/LanternReader"
+SRC="$HERE/Sunlit"
 BUILD="$HERE/build"
 DIST="$ROOT/dist"
-APP_NAME="Lantern Reader"
+APP_NAME="Sunlit"
 APP="$DIST/$APP_NAME.app"
 
 SIGN_ID="-"
@@ -48,37 +48,46 @@ fi
 
 VERSION="${VERSION:-$(/usr/bin/python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$ROOT/extension/manifest.json")}"
 BUILD_NO="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
-echo "==> Lantern Reader $VERSION ($BUILD_NO)"
+echo "==> Sunlit $VERSION ($BUILD_NO)"
 
 rm -rf "$BUILD" "$APP"
 mkdir -p "$BUILD" "$DIST"
 
-# ── 1. Compile (universal: Apple silicon runs Lantern; Intel Macs get a friendly "not supported") ──
+# ── 1. Compile (universal: Apple silicon runs Sunlit; Intel Macs get a friendly "not supported") ──
 for arch in arm64 x86_64; do
   echo "==> Compiling ($arch)"
   xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos13.0" \
-    -module-name LanternReader "$SRC"/Sources/*.swift -o "$BUILD/LanternReader-$arch" 2>&1 \
+    -module-name Sunlit "$SRC"/Sources/*.swift -o "$BUILD/Sunlit-$arch" 2>&1 \
     | grep -v "^$" || true
-  [ -x "$BUILD/LanternReader-$arch" ] || { echo "Compile failed ($arch)" >&2; exit 1; }
+  [ -x "$BUILD/Sunlit-$arch" ] || { echo "Compile failed ($arch)" >&2; exit 1; }
 done
-lipo -create "$BUILD/LanternReader-arm64" "$BUILD/LanternReader-x86_64" -output "$BUILD/LanternReader"
+lipo -create "$BUILD/Sunlit-arm64" "$BUILD/Sunlit-x86_64" -output "$BUILD/Sunlit"
 
 # ── 2. Bundle ──
 echo "==> Assembling $APP_NAME.app"
 C="$APP/Contents"
 mkdir -p "$C/MacOS" "$C/Resources/server" "$C/Resources/fonts"
-cp "$BUILD/LanternReader" "$C/MacOS/LanternReader"
+cp "$BUILD/Sunlit" "$C/MacOS/Sunlit"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NO/" \
     -e "s/__HF_OAUTH_CLIENT_ID__/${HF_OAUTH_CLIENT_ID:-}/" "$SRC/Info.plist" > "$C/Info.plist"
 plutil -lint "$C/Info.plist" >/dev/null
 # The server code only (no voices, caches or tests). The app copies it into Application Support.
 for f in "$ROOT"/server/*.py "$ROOT/server/requirements.txt"; do cp "$f" "$C/Resources/server/"; done
-cp "$ROOT/extension/fonts/Lexend.ttf" "$ROOT/extension/fonts/Lexend-OFL.txt" "$C/Resources/fonts/"
+# Fonts: Atkinson Hyperlegible for all UI text, Young Serif for the wordmark and big headings.
+cp "$ROOT/extension/fonts/AtkinsonHyperlegible-Regular.ttf" "$ROOT/extension/fonts/AtkinsonHyperlegible-Bold.ttf" \
+   "$ROOT/extension/fonts/AtkinsonHyperlegible-OFL.txt" "$C/Resources/fonts/"
+YS_FALLBACK="$HOME/.claude/skills/canvas-design/canvas-fonts"
+for f in YoungSerif-Regular.ttf YoungSerif-OFL.txt; do
+  if [ -f "$ROOT/extension/fonts/$f" ]; then cp "$ROOT/extension/fonts/$f" "$C/Resources/fonts/"
+  elif [ -f "$YS_FALLBACK/$f" ]; then cp "$YS_FALLBACK/$f" "$C/Resources/fonts/"
+  else echo "    warning: $f not found; the wordmark falls back to the system serif" >&2
+  fi
+done
 cp "$ROOT/extension/ui/logo.svg" "$C/Resources/logo.svg"
 
-# ── 3. Icon + DMG art, drawn by the app itself from the lantern logo ──
+# ── 3. Icon + DMG art, drawn by the app itself from the Sunlit mark (Brand.swift) ──
 echo "==> Rendering icon and DMG background"
-"$C/MacOS/LanternReader" --render-assets "$BUILD/assets" >/dev/null
+"$C/MacOS/Sunlit" --render-assets "$BUILD/assets" >/dev/null
 iconutil -c icns "$BUILD/assets/AppIcon.iconset" -o "$C/Resources/AppIcon.icns"
 tiffutil -cathidpicheck "$BUILD/assets/dmg-background.png" "$BUILD/assets/dmg-background@2x.png" \
   -out "$BUILD/assets/dmg-background.tiff" 2>/dev/null
@@ -89,13 +98,13 @@ if [ "$SIGN_ID" = "-" ]; then
   codesign --force --sign - --options runtime "$APP"
 else
   codesign --force --sign "$SIGN_ID" --options runtime --timestamp \
-    --entitlements "$SRC/LanternReader.entitlements" "$APP"
+    --entitlements "$SRC/Sunlit.entitlements" "$APP"
 fi
 codesign --verify --strict "$APP"
 
 # ── 5. DMG ──
 if [ "$MAKE_DMG" = 1 ]; then
-  DMG="$DIST/Lantern-Reader-$VERSION.dmg"
+  DMG="$DIST/Sunlit-$VERSION.dmg"
   RW="$BUILD/rw.dmg"
   STAGE="$BUILD/dmg"
   echo "==> Building $(basename "$DMG")"

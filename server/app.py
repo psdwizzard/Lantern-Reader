@@ -1,4 +1,4 @@
-"""Lantern Reader local TTS server: Kyutai Pocket TTS with voice cloning.
+"""Sunlit local TTS server: Kyutai Pocket TTS with voice cloning.
 
 API (compatible with the XTTS api server the extension originally used):
   GET  /speakers                      -> [{name, voice_id, preview_url}]
@@ -489,11 +489,11 @@ def wav_header(sr: int) -> bytes:
 
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────
-app = FastAPI(title="Lantern Reader")
+app = FastAPI(title="Sunlit")
 ALLOW_ORIGIN = re.compile(r"^(chrome-extension://[a-p]{32}|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 app.add_middleware(CORSMiddleware,
                    allow_origin_regex=ALLOW_ORIGIN.pattern,
-                   allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allow_headers=["X-Lantern", "Content-Type"])
+                   allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allow_headers=["X-Sunlit", "X-Lantern", "Content-Type"])
 
 
 @app.middleware("http")
@@ -502,14 +502,14 @@ async def protect_requests(request, call_next):
     exempt = request.method == "GET" and request.url.path in {
         "/health", "/voices", "/languages", "/speakers", "/speakers_list", "/api/tts/speakers"}
     # Websites can't fake a chrome-extension:// Origin, so the extension is trusted by
-    # its origin alone; the X-Lantern header is required only when there is no Origin
+    # its origin alone; a Sunlit or legacy Lantern header is required without Origin
     # (e.g. <audio src> or no-cors requests that browsers send without one).
     from_extension = bool(origin) and origin.startswith("chrome-extension://") and bool(ALLOW_ORIGIN.fullmatch(origin))
     if (origin and not ALLOW_ORIGIN.fullmatch(origin)) or (
             request.method != "OPTIONS" and not exempt and not from_extension
-            and request.headers.get("x-lantern") != "1"):
-        log.warning("refused %s %s (origin=%s, x-lantern=%s)", request.method, request.url.path,
-                    origin, request.headers.get("x-lantern"))
+            and request.headers.get("x-sunlit") != "1" and request.headers.get("x-lantern") != "1"):
+        log.warning("refused %s %s (origin=%s, x-sunlit=%s, x-lantern=%s)", request.method, request.url.path,
+                    origin, request.headers.get("x-sunlit"), request.headers.get("x-lantern"))
         return JSONResponse({"error": "forbidden", "message": "This request is not allowed."}, status_code=403)
     return await call_next(request)
 

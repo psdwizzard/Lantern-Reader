@@ -6,22 +6,25 @@ from test_languages import server  # shared temporary VOICES_DIR fixture
 
 @pytest.fixture
 def client(server):
-    return TestClient(server.app, headers={"X-Lantern": "1"})
+    return TestClient(server.app, headers={"X-Sunlit": "1"})
 
 
 def test_request_guard(client):
-    assert client.get("/health", headers={"X-Lantern": ""}).status_code == 200
+    assert client.get("/health", headers={"X-Sunlit": ""}).status_code == 200
     for method, path in (("get", "/tts_stream"), ("post", "/voices"),
                          ("post", "/tts_to_audio/"), ("get", "/voices/starter-anna/preview")):
-        response = getattr(client, method)(path, headers={"X-Lantern": ""})
+        response = getattr(client, method)(path, headers={"X-Sunlit": ""})
         assert response.status_code == 403
         assert response.json()["error"] == "forbidden"
     assert client.get("/health", headers={"Origin": "https://evil.example"}).status_code == 403
     assert client.options("/voices", headers={"Origin": "https://evil.example"}).status_code == 403
-    ok = client.options("/voices", headers={"Origin": "http://localhost:3000",
-                                          "Access-Control-Request-Method": "POST",
-                                          "Access-Control-Request-Headers": "X-Lantern"})
-    assert ok.status_code == 200
+    for header in ("X-Sunlit", "X-Lantern"):
+        assert client.post("/voices", headers={"X-Sunlit": "", header: "1"}).status_code != 403
+        ok = client.options("/voices", headers={"Origin": "http://localhost:3000",
+                                              "Access-Control-Request-Method": "POST",
+                                              "Access-Control-Request-Headers": header})
+        assert ok.status_code == 200
+        assert header.lower() in ok.headers["access-control-allow-headers"].lower()
 
 
 def test_uninstalled_language_refuses_without_download(client, server, monkeypatch):

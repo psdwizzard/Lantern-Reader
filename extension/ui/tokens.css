@@ -1,5 +1,5 @@
 /* ============================================================
-   Lantern Reader — design tokens
+   Sunlit — design tokens
    Dark is the default. Light is set with <html data-theme="light">.
    Every token is prefixed --lr- so it is safe inside a shadow root
    on any web page (overlays) as well as on our own pages.
@@ -7,14 +7,15 @@
 
 :root {
   /* ---- Type ---- */
-  --lr-font-ui: "Lexend", "Atkinson Hyperlegible", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --lr-font-ui: "Atkinson Hyperlegible", "Lexend", -apple-system, "Segoe UI", system-ui, sans-serif;
   --lr-font-read: var(--lr-font-ui);            /* swapped by the Reading font setting */
   --lr-font-opendyslexic: "OpenDyslexic", "Lexend", system-ui, sans-serif;
   --lr-font-lexend: "Lexend", system-ui, sans-serif;
   --lr-font-atkinson: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --lr-font-display: "Young Serif", Georgia, serif;   /* the Sunlit name and big headings only */
   --lr-font-system: -apple-system, "Segoe UI", system-ui, sans-serif;
 
-  --lr-text-xs: 13px;     /* badges only, never sentences */
+  --lr-text-xs: 15px;     /* badges only, never sentences */
   --lr-text-sm: 15px;     /* hints, secondary */
   --lr-text-md: 16px;     /* body, the floor for sentences */
   --lr-text-lg: 18px;     /* buttons, row titles */
@@ -25,7 +26,7 @@
   --lr-leading-tight: 1.25;
   --lr-weight-regular: 400;
   --lr-weight-medium: 500;
-  --lr-weight-bold: 650;
+  --lr-weight-bold: 700;
   --lr-tracking: 0.01em;
 
   /* ---- Space (4px grid) ---- */
@@ -51,110 +52,128 @@
   --lr-base: 200ms;         /* toggles, chips */
   --lr-slow: 320ms;         /* sheets, dialogs */
 
-  /* ---- Reading highlights (same in both themes: they sit on other people's pages) ---- */
-  --lr-hl-word-bg: #FFC04D;
-  --lr-hl-word-text: #1A1206;
-  --lr-hl-sentence-on-light: #FFEBC2;                 /* page text stays as it is */
-  --lr-hl-sentence-on-dark: rgba(255, 197, 107, 0.24);
-  --lr-ruler-dim-on-light: rgba(20, 26, 34, 0.55);
+  /* ---- Reading highlights (same in both themes: they sit on other people's pages) ----
+     Neutral yellows, kept apart from the brand colours. Dark text on them:
+     word 14.0:1, sentence 15.8:1. */
+  --lr-hl-word-bg: #FFE58A;
+  --lr-hl-word-text: #1A1A12;
+  --lr-hl-sentence-on-light: #FFF4C2;                 /* page text stays as it is */
+  --lr-hl-sentence-on-dark: rgba(255, 229, 138, 0.22);
+  --lr-ruler-dim-on-light: rgba(20, 26, 22, 0.55);
   --lr-ruler-dim-on-dark: rgba(0, 0, 0, 0.62);
-  --lr-ruler-edge: #FFC04D;
+  --lr-ruler-edge: #FFE58A;
 
   /* Reader view paper tints */
-  --lr-paper-cream: #FBF3E0;
+  --lr-paper-cream: #FBF7EF;
   --lr-paper-white: #FFFFFF;
   --lr-paper-mint: #E6F3EA;
-  --lr-paper-night: #131A22;
+  --lr-paper-night: #1F3A2E;
 
-  /* Logo colours (ui/icons.js reads these, so the accent recolours the lantern) */
-  --lr-logo-metal: #FFC56B;
-  --lr-logo-glass: #FFE2AE;
-  --lr-mark-metal: #F0A93A;
-  --lr-mark-glass: #FFD68F;
+  /* Brand constants (the same in every theme). */
+  --lr-brand-paper: #FBF7EF;
+  --lr-brand-forest: #1F3A2E;
+  --lr-brand-sun: #F2A07B;
+  --lr-brand-terracotta: #9C4A2A;
 
   color-scheme: dark;
 }
 
-/* ---------------- Dark (default) ---------------- */
+/* ============================================================
+   Bookcloth palette. THIS FILE IS THE SOURCE OF TRUTH.
+   Mirrors (keep identical): website/assets/site.css,
+   extension/onpage.js (PALETTE at the top),
+   installer/macos/Sunlit/Sources/Brand.swift.
+   Ratios are WCAG 2.x, measured, not guessed.
+   ============================================================ */
+
+/* ---------------- Dark (default): forest ---------------- */
 :root,
 [data-theme="dark"] {
-  --lr-bg: #0E141B;                       /* ink */
-  --lr-bg-glow: rgba(255, 197, 107, 0.10);/* lantern glow, top of page */
-  --lr-surface: #16202B;                  /* cards */
-  --lr-surface-2: #1E2A37;                /* controls, raised */
-  --lr-surface-3: #293748;                /* hover on controls */
-  --lr-border: #2F3E50;                   /* dividers (decorative) */
-  --lr-border-strong: #6F8298;            /* control outlines (3:1+) */
+  --lr-bg: #1F3A2E;                       /* forest */
+  --lr-surface: #24443A;                  /* cards */
+  --lr-surface-2: #2B4F43;                /* controls, raised */
+  --lr-surface-3: #33594C;                /* hover on controls, badges */
+  --lr-border: #3D6355;                   /* dividers (decorative) */
+  --lr-border-strong: #8DA99A;            /* control outlines: 3.09:1 on surface-3, 4.86:1 on bg */
 
-  --lr-text: #F4EFE6;                     /* warm white  15.9:1 on bg */
-  --lr-text-2: #B8C1CC;                   /* secondary   8.6:1 on surface */
-  --lr-text-3: #94A0AE;                   /* hints       6.0:1 on surface */
+  --lr-text: #FBF7EF;                     /* paper     11.5:1 on bg, 7.4:1 on surface-3 */
+  --lr-text-2: #DDE4DB;                   /* secondary  6.1:1 on surface-3 */
+  --lr-text-3: #BCCAC1;                   /* hints      4.6:1 on surface-3, 5.0:1 on accent wash */
 
-  --lr-accent: #FFC56B;                   /* lantern amber, fills */
-  --lr-accent-hover: #FFD38F;
-  --lr-accent-press: #EFAF4A;
-  --lr-on-accent: #1A1206;                /* text on amber 11.9:1 */
-  --lr-accent-text: #FFC56B;              /* amber used as text / icon */
-  --lr-accent-wash: rgba(255, 197, 107, 0.14);
-  --lr-accent-line: rgba(255, 197, 107, 0.45);
+  --lr-accent: #F2A07B;                   /* sun, fills */
+  --lr-accent-hover: #F5B393;
+  --lr-accent-press: #EC9068;
+  --lr-accent-edge: #F2A07B;              /* fill is 5.9:1 on forest: no extra edge needed */
+  --lr-on-accent: #1F3A2E;                /* forest on sun 5.9:1 (hover 6.9, press 5.1) */
+  --lr-accent-text: #F7B99B;              /* sun as text / icon: 4.6:1 on surface-3 */
+  /* Selected wash: a paper tint, not a sun tint (sun over forest mixes to mud).
+     Selected things also get a sun border or a tick, never the wash alone.
+     accent-text / text-3 on it: 5.3:1 over surface, 5.9:1 over bg. */
+  --lr-accent-wash: rgba(251, 247, 239, 0.07);
+  --lr-accent-line: rgba(242, 160, 123, 0.70);
 
-  --lr-ok: #6FD6A8;
-  --lr-ok-wash: rgba(111, 214, 168, 0.14);
-  --lr-warn: #FFB454;
-  --lr-warn-wash: rgba(255, 180, 84, 0.14);
-  --lr-danger: #FF8E8E;
-  --lr-danger-wash: rgba(255, 142, 142, 0.14);
-  --lr-on-danger: #2A0A0A;
+  --lr-ok: #A3E2BF;                       /* 5.3:1 on surface-3 */
+  --lr-ok-wash: rgba(163, 226, 191, 0.14);
+  --lr-warn: #FFD27A;                     /* 5.5:1 on surface-3 */
+  --lr-warn-wash: rgba(255, 210, 122, 0.14);
+  --lr-danger: #FFB3A6;                   /* 4.6:1 on surface-3 */
+  --lr-danger-wash: rgba(255, 179, 166, 0.14);
+  --lr-on-danger: #1F3A2E;                /* 7.2:1 */
 
-  --lr-focus: #8CCBFF;                    /* focus ring: never amber, so it is never mistaken for "selected" */
-  --lr-scrim: rgba(5, 8, 12, 0.66);
-  --lr-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --lr-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --lr-shadow-3: 0 20px 60px rgba(0, 0, 0, 0.6);
-  --lr-glow: 0 0 0 1px rgba(255, 197, 107, 0.25), 0 8px 28px rgba(255, 178, 64, 0.28);
+  --lr-focus: #8CCBFF;                    /* focus ring: 7.1:1 on bg, 4.5:1 on surface-3. Never sun, so never "selected". */
+  --lr-scrim: rgba(10, 20, 15, 0.66);
+  --lr-shadow-1: 0 1px 2px rgba(5, 15, 10, 0.35);
+  --lr-shadow-2: 0 8px 24px rgba(5, 15, 10, 0.40);
+  --lr-shadow-3: 0 20px 60px rgba(5, 15, 10, 0.55);
+
+  /* The mark: half-sun over two rules */
+  --lr-mark-sun: #F2A07B;
+  --lr-mark-ink: #FBF7EF;
+  --lr-mark-tile: #2B4F43;
   color-scheme: dark;
 }
 
-/* ---------------- Light ---------------- */
+/* ---------------- Light: paper ---------------- */
 [data-theme="light"] {
-  --lr-bg: #FAF6EE;                       /* warm paper */
-  --lr-bg-glow: rgba(255, 190, 85, 0.22);
-  --lr-surface: #FFFFFF;
-  --lr-surface-2: #F4EEE3;
-  --lr-surface-3: #EAE2D4;
-  --lr-border: #E0D7C7;
-  --lr-border-strong: #857C6C;
+  --lr-bg: #FBF7EF;                       /* paper */
+  --lr-surface: #FFFDF8;
+  --lr-surface-2: #F3EDE1;
+  --lr-surface-3: #E9E1D2;
+  --lr-border: #E2D9C8;
+  --lr-border-strong: #6E7B73;            /* 3.4:1 on surface-3, 4.1:1 on paper */
 
-  --lr-text: #1A2430;                     /* 14.6:1 on bg */
-  --lr-text-2: #485362;                   /* 7.6:1 on surface */
-  --lr-text-3: #5C6776;                   /* 5.7:1 on surface */
+  --lr-text: #1F3A2E;                     /* forest 11.5:1 on paper, 9.5:1 on surface-3 */
+  --lr-text-2: #3C5046;                   /* 6.7:1 on surface-3 */
+  --lr-text-3: #4E5E55;                   /* hints 5.3:1 on surface-3, 5.0:1 on accent wash */
 
-  --lr-accent: #FFBE55;
-  --lr-accent-hover: #FFCB78;
-  --lr-accent-press: #F0A93A;
-  --lr-on-accent: #1A1206;
-  --lr-accent-text: #855000;              /* amber as text needs to go deep on paper */
-  --lr-accent-wash: rgba(255, 190, 85, 0.26);
-  --lr-accent-line: #C98A1E;
+  --lr-accent: #F2A07B;
+  --lr-accent-hover: #F5B393;
+  --lr-accent-press: #EC9068;
+  --lr-accent-edge: #B5603A;              /* sun fill is only 1.95:1 on paper, so buttons get this edge: 4.2:1 */
+  --lr-on-accent: #1F3A2E;
+  --lr-accent-text: #9C4A2A;              /* terracotta: 5.7:1 on paper, 4.7:1 on surface-3 */
+  --lr-accent-wash: rgba(242, 160, 123, 0.22);
+  --lr-accent-line: #B5603A;
 
-  --lr-ok: #1B7550;
-  --lr-ok-wash: rgba(27, 117, 80, 0.10);
-  --lr-warn: #855000;
-  --lr-warn-wash: rgba(255, 190, 85, 0.24);
+  --lr-ok: #1E6B47;
+  --lr-ok-wash: rgba(30, 107, 71, 0.10);
+  --lr-warn: #8A4F00;
+  --lr-warn-wash: rgba(255, 210, 122, 0.30);
   --lr-danger: #B3261E;
   --lr-danger-wash: rgba(179, 38, 30, 0.08);
   --lr-on-danger: #FFFFFF;
 
-  --lr-focus: #0B5CAD;
-  --lr-scrim: rgba(26, 36, 48, 0.45);
-  --lr-shadow-1: 0 1px 2px rgba(60, 45, 20, 0.10);
-  --lr-shadow-2: 0 8px 24px rgba(60, 45, 20, 0.12);
-  --lr-shadow-3: 0 20px 60px rgba(60, 45, 20, 0.20);
-  --lr-glow: 0 0 0 1px rgba(201, 138, 30, 0.35), 0 8px 24px rgba(255, 178, 64, 0.35);
+  --lr-focus: #0B5CAD;                    /* 6.2:1 on paper, 5.1:1 on surface-3 */
+  --lr-scrim: rgba(31, 58, 46, 0.45);
+  --lr-shadow-1: 0 1px 2px rgba(31, 58, 46, 0.10);
+  --lr-shadow-2: 0 8px 24px rgba(31, 58, 46, 0.12);
+  --lr-shadow-3: 0 20px 60px rgba(31, 58, 46, 0.20);
+
+  --lr-mark-sun: #F2A07B;
+  --lr-mark-ink: #1F3A2E;
+  --lr-mark-tile: #1F3A2E;
   color-scheme: light;
 }
-
-
 /* ---------------- Reading font and size (set on <html> by ui/look.js) ----------------
    data-font picks the reading font (also used for our own UI text);
    --lr-read-size is the size for reading surfaces (previews, reader view). */
@@ -169,47 +188,38 @@ html[data-text-size="lg"] { --lr-read-size: 26px; }
 html[data-text-size="xl"] { --lr-read-size: 32px; }
 
 /* ---------------- Hidden Emerald accent ----------------
-   <html data-accent="emerald">: every amber token becomes emerald with equal or
-   better contrast (click the lantern on Settings > About 5 times to switch).
-   Measured: on-accent 10.9:1 (dark) / 10.1:1 (light); accent as text 10.7:1 on
-   ink, 9.5:1 on surface (dark); 6.5:1 on paper, 7.0:1 on white (light);
-   word highlight 10.6:1; sentence highlight 13.4:1 with page text. */
+   <html data-accent="emerald">: every sun token becomes emerald (click the logo on
+   Settings > About 5 times). Re-measured against the Bookcloth surfaces:
+   dark: emerald on forest 7.1:1; on-accent 9.5:1 (hover 11.2, press 7.8);
+         accent as text 5.3:1 on surface-3.
+   light: accent as text 5.4:1 on surface-3, 6.6:1 on paper; on-accent 8.8:1;
+          button edge 4.0:1 on paper.
+   Highlights stay neutral yellow so pages read the same. */
 [data-accent="emerald"] {
-  --lr-bg-glow: rgba(94, 219, 162, 0.10);
   --lr-accent: #5EDBA2;
   --lr-accent-hover: #86E8BC;
   --lr-accent-press: #3FC98B;
-  --lr-on-accent: #04150D;
-  --lr-accent-text: #5EDBA2;
+  --lr-accent-edge: #5EDBA2;
+  --lr-on-accent: #0B2418;
+  --lr-accent-text: #86E8BC;
   --lr-accent-wash: rgba(94, 219, 162, 0.14);
-  --lr-accent-line: rgba(94, 219, 162, 0.45);
-  --lr-glow: 0 0 0 1px rgba(94, 219, 162, 0.25), 0 8px 28px rgba(46, 190, 125, 0.28);
-
-  --lr-hl-word-bg: #5BD99F;
-  --lr-hl-word-text: #04150D;
-  --lr-hl-sentence-on-light: #D2F5E3;
-  --lr-hl-sentence-on-dark: rgba(94, 219, 162, 0.24);
-  --lr-ruler-edge: #5BD99F;
-
-  --lr-logo-metal: #5EDBA2;
-  --lr-logo-glass: #C8F5DF;
-  --lr-mark-metal: #2FBF80;
-  --lr-mark-glass: #A6EECB;
+  --lr-accent-line: rgba(94, 219, 162, 0.55);
+  --lr-mark-sun: #5EDBA2;
 }
 [data-theme="light"][data-accent="emerald"] {
-  --lr-bg-glow: rgba(82, 212, 154, 0.22);
   --lr-accent: #52D49A;
   --lr-accent-hover: #74DEAE;
   --lr-accent-press: #3BBF84;
-  --lr-on-accent: #04150D;
+  --lr-accent-edge: #2E8A60;
+  --lr-on-accent: #0B2418;
   --lr-accent-text: #0A6640;
   --lr-accent-wash: rgba(82, 212, 154, 0.24);
-  --lr-accent-line: #2E9E6C;
-  --lr-glow: 0 0 0 1px rgba(46, 158, 108, 0.35), 0 8px 24px rgba(82, 212, 154, 0.35);
+  --lr-accent-line: #2E8A60;
+  --lr-mark-sun: #3FC98B;
 }
 /* The switch knob's tick is an image, so it needs its own emerald copy. */
 [data-accent="emerald"] .lr-switch[aria-checked="true"]::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235EDBA2' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386E8BC' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {

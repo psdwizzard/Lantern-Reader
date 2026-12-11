@@ -1,7 +1,7 @@
-// Lantern Reader icon sprite. Inject once per page: <script src="ui/icons.js"></script>
+// Sunlit icon sprite. Inject once per page: <script src="ui/icons.js"></script>
 // right after <body>. Use as <svg class="lr-i"><use href="#i-play"/></svg>.
-// Logo symbols: #lr-logo (tile) and #lr-mark (lantern only). Their colours come from
-// --lr-logo-* tokens so the hidden Emerald accent recolours them too.
+// Logo symbols: #lr-logo (tile) and #lr-mark (mark only). Their colours come from
+// --lr-mark-* tokens so the hidden Emerald accent recolours the sun too.
 (function () {
   var I = {
     play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" fill="currentColor" stroke="none"/>',
@@ -47,24 +47,15 @@
     open: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
     person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'
   };
+  // The Sunlit mark: a half-sun resting on two rules of text (100-unit grid).
+  var SUN = '<path d="M27 55a23 23 0 0 1 46 0z" style="fill:var(--lr-mark-sun,#F2A07B)"/>';
+  var RULES = '<path d="M20 66h60M20 80h42" fill="none" style="stroke:var(--lr-mark-ink,#FBF7EF)" stroke-width="7" stroke-linecap="round"/>';
   var logo =
-    '<symbol id="lr-logo" viewBox="0 0 64 64">' +
-      '<rect width="64" height="64" rx="15" fill="#0E141B"/>' +
-      '<circle cx="32" cy="36" r="22" style="fill:var(--lr-logo-metal,#FFC56B)" opacity=".16"/>' +
-      '<path d="M23 15a9 9 0 0 1 18 0" fill="none" style="stroke:var(--lr-logo-metal,#FFC56B)" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<rect x="20" y="15" width="24" height="6" rx="3" style="fill:var(--lr-logo-metal,#FFC56B)"/>' +
-      '<rect x="18" y="23" width="28" height="26" rx="9" style="fill:var(--lr-logo-glass,#FFE2AE)"/>' +
-      '<path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#0E141B"/>' +
-      '<rect x="21" y="51" width="22" height="5" rx="2.5" style="fill:var(--lr-logo-metal,#FFC56B)"/>' +
+    '<symbol id="lr-logo" viewBox="0 0 100 100">' +
+      '<rect width="100" height="100" rx="23" style="fill:var(--lr-mark-tile,#1F3A2E)"/>' +
+      SUN + RULES.replace('var(--lr-mark-ink,#FBF7EF)', 'var(--lr-mark-tile-ink,#FBF7EF)') +
     '</symbol>';
-  var mark =
-    '<symbol id="lr-mark" viewBox="14 4 36 54">' +
-      '<path d="M23 15a9 9 0 0 1 18 0" fill="none" style="stroke:var(--lr-mark-metal,#F0A93A)" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<rect x="20" y="15" width="24" height="6" rx="3" style="fill:var(--lr-mark-metal,#F0A93A)"/>' +
-      '<rect x="18" y="23" width="28" height="26" rx="9" style="fill:var(--lr-mark-glass,#FFD68F)"/>' +
-      '<path d="M28.5 29.8v12.4a1.4 1.4 0 0 0 2.1 1.2l10.3-6.2a1.4 1.4 0 0 0 0-2.4l-10.3-6.2a1.4 1.4 0 0 0-2.1 1.2z" fill="#1A1206"/>' +
-      '<rect x="21" y="51" width="22" height="5" rx="2.5" style="fill:var(--lr-mark-metal,#F0A93A)"/>' +
-    '</symbol>';
+  var mark = '<symbol id="lr-mark" viewBox="15 24 70 70">' + SUN + RULES + '</symbol>';
   var s = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">' + logo + mark;
   Object.keys(I).forEach(function (k) { s += '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + I[k] + '</symbol>'; });
   s += '</svg>';

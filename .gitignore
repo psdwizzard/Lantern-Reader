@@ -28,6 +28,7 @@ promo/assets/
 server.log
 
 dist/
+installer/macos/build/
 
 # Media that stays local: the reel has cloned-voice audio, and the sound-effect licences aren't checked
 website/assets/reel.mp4

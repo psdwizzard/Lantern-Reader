@@ -1,4 +1,4 @@
-// Lantern Reader on-page reading help (spec section 9): what Lantern draws on
+// Sunlit on-page reading help (spec section 9): what Sunlit draws on
 // the page while it reads.
 //
 //  - Sentence and word highlights on the real page, with the CSS Custom
@@ -9,7 +9,7 @@
 //  - Clean page: a distraction-free view of the article (Mozilla Readability,
 //    injected by the background only when it is opened).
 //
-// Everything Lantern draws lives in ONE closed shadow root, so the page's CSS
+// Everything Sunlit draws lives in ONE closed shadow root, so the page's CSS
 // cannot break it and ours cannot leak. Every feature has its own switch in
 // Settings and follows it live (chrome.storage.sync).
 //
@@ -23,7 +23,7 @@
 // weighted by syllables and punctuation pauses, and follows speed and pause.
 (function () {
     'use strict';
-    if (self.LanternOnPage) return;
+    if (self.SunlitOnPage) return;
 
     const TOP = window === window.top;
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,28 +68,31 @@
 
     // ------------------------------------------------------------- colours
 
-    // Mirrors --lr-hl-*, --lr-ruler-* and the accent tokens in ui/tokens.css
-    // (highlights sit on other people's pages, so they are the same in both themes).
-    const PALETTES = {
-        amber: {
-            word: '#FFC04D', wordText: '#1A1206',
-            sentenceOnLight: '#FFEBC2', sentenceOnDark: 'rgba(255, 197, 107, 0.24)',
-            edge: '#FFC04D', hint: '#C98A1E',
-            accent: '#FFC56B', accentHover: '#FFD38F', onAccent: '#1A1206', accentText: '#FFC56B',
-            accentWash: 'rgba(255, 197, 107, 0.14)', accentLine: 'rgba(255, 197, 107, 0.45)'
-        },
-        emerald: {
-            word: '#5BD99F', wordText: '#04150D',
-            sentenceOnLight: '#D2F5E3', sentenceOnDark: 'rgba(94, 219, 162, 0.24)',
-            edge: '#5BD99F', hint: '#2E9E6C',
-            accent: '#5EDBA2', accentHover: '#86E8BC', onAccent: '#04150D', accentText: '#5EDBA2',
-            accentWash: 'rgba(94, 219, 162, 0.14)', accentLine: 'rgba(94, 219, 162, 0.45)'
-        }
+    // ONE place for every colour Sunlit draws on a page. These mirror
+    // extension/ui/tokens.css, which is the source of truth: keep them identical.
+    const PALETTE = {
+        // Highlights sit on other people's pages: neutral yellows, kept apart from
+        // the brand, the same in every theme. Dark text: word 14.0:1, sentence 15.8:1.
+        word: '#FFE58A', wordText: '#1A1A12',
+        sentenceOnLight: '#FFF4C2', sentenceOnDark: 'rgba(255, 229, 138, 0.22)',
+        edge: '#FFE58A', hint: '#B5603A',
+        rulerDimLight: 'rgba(20, 26, 22, 0.55)', rulerDimDark: 'rgba(0, 0, 0, 0.62)',
+        // Mini-player and word bubble: always the dark (forest) Sunlit surface.
+        bg: '#1F3A2E', surface2: '#2B4F43', surface3: '#33594C', border: '#3D6355', borderStrong: '#8DA99A',
+        text: '#FBF7EF', text2: '#DDE4DB', text3: '#BCCAC1', focus: '#8CCBFF',
+        shadow: 'rgba(5, 15, 10, 0.45)', shadowDeep: 'rgba(5, 15, 10, 0.70)', halo: 'rgba(251, 247, 239, 0.55)',
+        // Clean page papers and inks
+        paperCream: '#FBF7EF', paperWhite: '#FFFFFF', paperMint: '#E6F3EA', paperNight: '#1F3A2E',
+        ink: '#1F3A2E', ink2: '#3C5046', nightInk: '#FBF7EF', nightInk2: '#DDE4DB'
     };
-    const RULER_DIM = { light: 'rgba(20, 26, 34, 0.55)', dark: 'rgba(0, 0, 0, 0.62)' };
-    const palette = () => PALETTES[settings.accent] || PALETTES.amber;
+    // The sun accent, and the hidden Emerald one (Settings > About, click the logo 5 times).
+    const ACCENTS = {
+        amber: { accent: '#F2A07B', accentHover: '#F5B393', accentEdge: '#B5603A', onAccent: '#1F3A2E', accentText: '#F7B99B', accentWash: 'rgba(251, 247, 239, 0.07)', accentLine: 'rgba(242, 160, 123, 0.70)' },
+        emerald: { accent: '#5EDBA2', accentHover: '#86E8BC', accentEdge: '#2E8A60', onAccent: '#0B2418', accentText: '#86E8BC', accentWash: 'rgba(94, 219, 162, 0.14)', accentLine: 'rgba(94, 219, 162, 0.55)' }
+    };
+    const palette = () => ({ ...PALETTE, ...(ACCENTS[settings.accent] || ACCENTS.amber) });
 
-    const HL = { sentence: 'lantern-sentence', sentenceDark: 'lantern-sentence-dark', word: 'lantern-word', hover: 'lantern-hover' };
+    const HL = { sentence: 'sunlit-sentence', sentenceDark: 'sunlit-sentence-dark', word: 'sunlit-word', hover: 'sunlit-hover' };
 
     function highlightCss() {
         const p = palette();
@@ -124,7 +127,7 @@
         // Fallback: one <style> element of ours (no page text is touched).
         if (!pageStyle || !pageStyle.isConnected) {
             pageStyle = document.createElement('style');
-            pageStyle.setAttribute('data-lantern', 'highlights');
+            pageStyle.setAttribute('data-sunlit', 'highlights');
             (document.head || document.documentElement).appendChild(pageStyle);
         }
         pageStyle.textContent = css;
@@ -208,7 +211,7 @@
 
     // ------------------------------------------------------------ text models
     //
-    // A model is the text Lantern reads plus, for every character, the text
+    // A model is the text Sunlit reads plus, for every character, the text
     // node and offset it came from (-1 for the spaces and breaks we add).
 
     const models = new Map();   // key -> model
@@ -277,7 +280,7 @@
                 acceptNode(node) {
                     if (range && !range.intersectsNode(node)) return NodeFilter.FILTER_REJECT;
                     if (node.nodeType === 1) {
-                        if (SKIP_TAGS.has(node.tagName) || node.tagName.toLowerCase() === 'lantern-reader' || node.hasAttribute('data-lantern-skip')) return NodeFilter.FILTER_REJECT;
+                        if (SKIP_TAGS.has(node.tagName) || node.tagName.toLowerCase() === 'sunlit-reader' || node.hasAttribute('data-sunlit-skip')) return NodeFilter.FILTER_REJECT;
                         if (getComputedStyle(node).display === 'none') return NodeFilter.FILTER_REJECT;
                         return NodeFilter.FILTER_SKIP;
                     }
@@ -383,7 +386,7 @@
         }
     }
 
-    // The page selection as text Lantern can light up later.
+    // The page selection as text Sunlit can light up later.
     function captureSelection() {
         const selection = window.getSelection();
         if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
@@ -399,7 +402,7 @@
         if (!model.text.trim()) return null;
         remember(model);
         // The browser paints its selection over our highlights, so let go of
-        // it while Lantern lights up the words (the read keeps its own copy).
+        // it while Sunlit lights up the words (the read keeps its own copy).
         if (highlightApi && (settings.highlightSentence || settings.highlightWord)) {
             lastCapture = { text: model.text, key: model.key };
             selection.removeAllRanges();
@@ -719,9 +722,9 @@
     // ------------------------------------------------------------- fonts
 
     const FONT_FILES = {
-        'Lantern Lexend': [['fonts/Lexend.ttf', { weight: '100 900' }]],
-        'Lantern Atkinson': [['fonts/AtkinsonHyperlegible-Regular.ttf', { weight: '400' }], ['fonts/AtkinsonHyperlegible-Bold.ttf', { weight: '700' }]],
-        'Lantern OpenDyslexic': [['fonts/OpenDyslexic-Regular.woff2', { weight: '400' }], ['fonts/OpenDyslexic-Bold.woff2', { weight: '700' }]]
+        'Sunlit Lexend': [['fonts/Lexend.ttf', { weight: '100 900' }]],
+        'Sunlit Atkinson': [['fonts/AtkinsonHyperlegible-Regular.ttf', { weight: '400' }], ['fonts/AtkinsonHyperlegible-Bold.ttf', { weight: '700' }]],
+        'Sunlit OpenDyslexic': [['fonts/OpenDyslexic-Regular.woff2', { weight: '400' }], ['fonts/OpenDyslexic-Bold.woff2', { weight: '700' }]]
     };
     const fontLoads = {};
     // The font file's bytes. The fonts are web-accessible only through Chrome's
@@ -754,11 +757,11 @@
         return fontLoads[family];
     }
 
-    const UI_FONT = '"Lantern Lexend", "Lexend", "Atkinson Hyperlegible", -apple-system, "Segoe UI", system-ui, sans-serif';
+    const UI_FONT = '"Sunlit Atkinson", "Atkinson Hyperlegible", "Sunlit Lexend", -apple-system, "Segoe UI", system-ui, sans-serif';
     const READ_FONTS = {
-        lexend: { family: 'Lantern Lexend', stack: '"Lantern Lexend", "Lexend", system-ui, sans-serif', label: 'Lexend' },
-        opendyslexic: { family: 'Lantern OpenDyslexic', stack: '"Lantern OpenDyslexic", "OpenDyslexic", "Lantern Lexend", system-ui, sans-serif', label: 'OpenDyslexic' },
-        atkinson: { family: 'Lantern Atkinson', stack: '"Lantern Atkinson", "Atkinson Hyperlegible", system-ui, sans-serif', label: 'Atkinson' },
+        lexend: { family: 'Sunlit Lexend', stack: '"Sunlit Lexend", "Lexend", system-ui, sans-serif', label: 'Lexend' },
+        opendyslexic: { family: 'Sunlit OpenDyslexic', stack: '"Sunlit OpenDyslexic", "OpenDyslexic", "Sunlit Lexend", system-ui, sans-serif', label: 'OpenDyslexic' },
+        atkinson: { family: 'Sunlit Atkinson', stack: '"Sunlit Atkinson", "Atkinson Hyperlegible", system-ui, sans-serif', label: 'Atkinson' },
         system: { family: null, stack: '-apple-system, "Segoe UI", system-ui, sans-serif', label: 'My computer’s' }
     };
     function readFont(name) {
@@ -795,18 +798,18 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 :focus { outline: none; }
-:focus-visible { outline: 3px solid #8CCBFF; outline-offset: 2px; }
+:focus-visible { outline: 3px solid ${p.focus}; outline-offset: 2px; }
 button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 .lr-i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lr-i--sm { width: 18px; height: 18px; }
 
-/* ---------- Mini-player: always the dark Lantern surface (spec 9) ---------- */
+/* ---------- Mini-player: always the dark Sunlit surface (spec 9) ---------- */
 .dock {
   position: fixed; left: 50%; bottom: 20px; z-index: 4;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   translate: -50% 12px; opacity: 0;
   transition: opacity 200ms cubic-bezier(.2,.8,.2,1), translate 200ms cubic-bezier(.2,.8,.2,1);
-  font-family: ${UI_FONT}; color: #F4EFE6; pointer-events: none;
+  font-family: ${UI_FONT}; color: ${p.text}; pointer-events: none;
 }
 .dock.is-in { translate: -50% 0; opacity: 1; }
 .dock.is-placed { bottom: auto; translate: 0 12px; }
@@ -814,37 +817,37 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .dock.is-dragging { transition: none; }
 .mini {
   display: flex; align-items: center; gap: 4px; padding: 8px 10px;
-  border-radius: 24px; background: #0E141B; color: #F4EFE6;
-  border: 1.5px solid #6F8298; box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.5);
-  font-size: 13px; line-height: 1.2; letter-spacing: .01em; pointer-events: auto;
+  border-radius: 24px; background: ${p.bg}; color: ${p.text};
+  border: 1.5px solid ${p.borderStrong}; box-shadow: 0 12px 40px ${p.shadow}, 0 0 0 4px ${p.halo};
+  font-size: 15px; line-height: 1.2; letter-spacing: .01em; pointer-events: auto;
 }
-.dock.on-dark .mini { box-shadow: 0 12px 40px rgba(0,0,0,.7); }
-.grip { display: grid; place-items: center; width: 28px; height: 56px; color: #B8C1CC; cursor: grab; border: 0; background: none; border-radius: 8px; padding: 0; touch-action: none; }
+.dock.on-dark .mini { box-shadow: 0 12px 40px ${p.shadowDeep}; }
+.grip { display: grid; place-items: center; width: 28px; height: 60px; color: ${p.text2}; cursor: grab; border: 0; background: none; border-radius: 8px; padding: 0; touch-action: none; }
 .grip:active { cursor: grabbing; }
-.btn { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 56px; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 14px; background: transparent; color: #F4EFE6; cursor: pointer; font-size: 13px; }
-.btn:hover { background: #293748; }
+.btn { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 64px; min-height: 60px; padding: 6px 6px; border: 0; border-radius: 14px; background: transparent; color: ${p.text}; cursor: pointer; font-size: 15px; }
+.btn:hover { background: ${p.surface3}; }
 .btn:active { scale: .97; }
 .btn:disabled { opacity: .45; cursor: default; background: transparent; }
-.btn--main { background: ${p.accent}; color: ${p.onAccent}; font-weight: 650; min-width: 72px; }
+.btn--main { background: ${p.accent}; color: ${p.onAccent}; font-weight: 700; min-width: 76px; }
 .btn--main:hover { background: ${p.accentHover}; }
 .btn--main:disabled { background: ${p.accent}; }
 .btn--main[aria-busy="true"] .lr-i { display: none; }
 .btn--main[aria-busy="true"]::before { content: ""; width: 20px; height: 20px; margin: 2px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.sep { width: 1px; height: 36px; background: #2F3E50; margin: 0 4px; }
+.sep { width: 1px; height: 36px; background: ${p.border}; margin: 0 4px; }
 .speed { display: flex; align-items: center; gap: 2px; }
-.speed output { min-width: 48px; text-align: center; font-size: 16px; font-weight: 650; color: ${p.accentText}; font-variant-numeric: tabular-nums; }
-.icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #F4EFE6; cursor: pointer; padding: 0; }
-.icon:hover { background: #293748; }
+.speed output { min-width: 48px; text-align: center; font-size: 16px; font-weight: 700; color: ${p.accentText}; font-variant-numeric: tabular-nums; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: ${p.text}; cursor: pointer; padding: 0; }
+.icon:hover { background: ${p.surface3}; }
 .icon:disabled { opacity: .4; cursor: default; background: transparent; }
 .note {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px;
-  border-radius: 999px; background: #0E141B; color: #F4EFE6; border: 1.5px solid #6F8298;
-  box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 15px; pointer-events: auto;
+  border-radius: 999px; background: ${p.bg}; color: ${p.text}; border: 1.5px solid ${p.borderStrong};
+  box-shadow: 0 8px 24px ${p.shadow}; font-size: 15px; pointer-events: auto;
 }
 .note .lr-i { color: ${p.accentText}; }
 button.note { cursor: pointer; }
-button.note:hover { background: #1E2A37; }
+button.note:hover { background: ${p.surface2}; }
 @media (max-width: 520px) {
   .btn span, .grip { display: none; }
   .btn { min-width: 44px; min-height: 44px; }
@@ -853,8 +856,8 @@ button.note:hover { background: #1E2A37; }
 
 /* ---------- Reading ruler: two dim panels, a clear band between ---------- */
 .ruler { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-.ruler-top, .ruler-bottom { position: fixed; left: 0; right: 0; background: ${RULER_DIM.light}; }
-.ruler.on-dark .ruler-top, .ruler.on-dark .ruler-bottom { background: ${RULER_DIM.dark}; }
+.ruler-top, .ruler-bottom { position: fixed; left: 0; right: 0; background: ${p.rulerDimLight}; }
+.ruler.on-dark .ruler-top, .ruler.on-dark .ruler-bottom { background: ${p.rulerDimDark}; }
 .ruler-top { top: 0; height: 0; border-bottom: 3px solid ${p.edge}; }
 .ruler-bottom { bottom: 0; top: 100vh; border-top: 3px solid ${p.edge}; }
 .ruler.is-gliding .ruler-top { transition: height 200ms cubic-bezier(.2,.8,.2,1); }
@@ -863,32 +866,32 @@ button.note:hover { background: #1E2A37; }
 /* ---------- Click a word: the word bubble ---------- */
 .wordpop {
   position: fixed; z-index: 5; display: flex; align-items: center; gap: 12px;
-  padding: 8px 18px 8px 8px; border-radius: 16px; background: #0E141B; color: #F4EFE6;
-  border: 1.5px solid #6F8298; box-shadow: 0 12px 40px rgba(0,0,0,.45);
+  padding: 8px 18px 8px 8px; border-radius: 16px; background: ${p.bg}; color: ${p.text};
+  border: 1.5px solid ${p.borderStrong}; box-shadow: 0 12px 40px ${p.shadow};
   font-size: 22px; font-weight: 500; letter-spacing: .02em; line-height: 1.3; white-space: nowrap; pointer-events: auto;
 }
-.wordpop::after { content: ""; position: absolute; left: var(--arrow, 28px); top: -8.5px; width: 14px; height: 14px; rotate: 45deg; background: #0E141B; border: solid #6F8298; border-width: 1.5px 0 0 1.5px; }
+.wordpop::after { content: ""; position: absolute; left: var(--arrow, 28px); top: -8.5px; width: 14px; height: 14px; rotate: 45deg; background: ${p.bg}; border: solid ${p.borderStrong}; border-width: 1.5px 0 0 1.5px; }
 .wordpop.is-above::after { top: auto; bottom: -8.5px; border-width: 0 1.5px 1.5px 0; }
-.wordpop i { color: #94A0AE; font-style: normal; padding: 0 2px; }
+.wordpop i { color: ${p.text3}; font-style: normal; padding: 0 2px; }
 .hear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid ${p.accentLine}; background: ${p.accentWash}; color: ${p.accentText}; cursor: pointer; padding: 0; flex: none; }
 .hear:hover { background: ${p.accent}; color: ${p.onAccent}; }
 .hear .lr-i { width: 20px; height: 20px; }
 
 /* ---------- Clean page (reader view) ---------- */
 .reader {
-  --paper: #FBF3E0; --ink: #1A2430; --ink-2: #485362;
+  --paper: ${p.paperCream}; --ink: ${p.ink}; --ink-2: ${p.ink2};
   position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column;
   background: var(--paper); color: var(--ink); pointer-events: auto;
   font-family: ${UI_FONT}; font-size: 16px; line-height: 1.5;
 }
-.reader[data-paper="white"] { --paper: #FFFFFF; }
-.reader[data-paper="mint"] { --paper: #E6F3EA; }
-.reader[data-paper="night"] { --paper: #131A22; --ink: #F4EFE6; --ink-2: #B8C1CC; }
+.reader[data-paper="white"] { --paper: ${p.paperWhite}; }
+.reader[data-paper="mint"] { --paper: ${p.paperMint}; }
+.reader[data-paper="night"] { --paper: ${p.paperNight}; --ink: ${p.nightInk}; --ink-2: ${p.nightInk2}; }
 .reader-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); flex-wrap: wrap; background: var(--paper); }
 .reader-bar .end { margin-left: auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .rbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); background: transparent; color: var(--ink); font-size: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .rbtn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.rbtn--primary { background: ${p.accent}; color: ${p.onAccent}; border-color: transparent; font-weight: 650; }
+.rbtn--primary { background: ${p.accent}; color: ${p.onAccent}; border-color: ${p.accentEdge}; font-weight: 700; }
 .rbtn--primary:hover { background: ${p.accentHover}; }
 .rbtn--primary .lr-i { width: 20px; height: 20px; }
 .ribtn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-weight: 650; }
@@ -899,10 +902,10 @@ button.note:hover { background: #1E2A37; }
 .swatch .lr-i { width: 18px; height: 18px; visibility: hidden; }
 .swatch[aria-checked="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
 .swatch[aria-checked="true"] .lr-i { visibility: visible; }
-.swatch[data-paper="night"] { color: #F4EFE6; }
-.swatch:not([data-paper="night"]) { color: #1A2430; }
+.swatch[data-paper="night"] { color: ${p.nightInk}; }
+.swatch:not([data-paper="night"]) { color: ${p.ink}; }
 .letters { position: relative; }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; min-width: 240px; padding: 6px; border-radius: 16px; background: var(--paper); color: var(--ink); border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); box-shadow: 0 12px 40px rgba(0,0,0,.25); display: grid; gap: 2px; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; min-width: 240px; padding: 6px; border-radius: 16px; background: var(--paper); color: var(--ink); border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); box-shadow: 0 12px 40px ${p.shadow}; display: grid; gap: 2px; }
 .menu button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; font-size: 18px; }
 .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .menu button .lr-i { visibility: hidden; color: var(--ink); }
@@ -940,8 +943,8 @@ button.note:hover { background: #1E2A37; }
             if (!ui.host.isConnected) document.documentElement.appendChild(ui.host);
             return ui;
         }
-        loadFont('Lantern Lexend');
-        const host = document.createElement('lantern-reader');
+        loadFont('Sunlit Atkinson');
+        const host = document.createElement('sunlit-reader');
         host.setAttribute('style', 'all: initial !important; position: fixed !important; inset: 0 auto auto 0 !important; width: 0 !important; height: 0 !important; z-index: 2147483000 !important; display: block !important; pointer-events: none !important;');
         const root = host.attachShadow({ mode: 'closed' });
         const style = document.createElement('style');
@@ -976,7 +979,7 @@ button.note:hover { background: #1E2A37; }
             dock.innerHTML = `
 <button class="note" type="button" data-act="place" hidden>${icon('down', 'lr-i--sm')}<span>Back to the place</span></button>
 <p class="note" data-role="status" role="status" hidden></p>
-<div class="mini" role="toolbar" aria-label="Lantern Reader" aria-orientation="horizontal">
+<div class="mini" role="toolbar" aria-label="Sunlit" aria-orientation="horizontal">
   <button class="grip" type="button" tabindex="-1" aria-label="Move the player" title="Drag to move">${icon('grip', 'lr-i--sm')}</button>
   <button class="btn" type="button" data-act="back" aria-label="Back one sentence" title="Back one sentence">${icon('undo')}<span>Back</span></button>
   <button class="btn btn--main" type="button" data-act="play">${icon('pause')}<span>Pause</span></button>
@@ -1129,7 +1132,7 @@ button.note:hover { background: #1E2A37; }
                 if (!read) { hide(); return; }
                 if (read.readId === readId && state === 'loading') {
                     show(before === 'paused' ? 'paused' : (read.clip ? 'playing' : 'loading'));
-                    note('Lantern couldn\u2019t go back. Please try again.');
+                    note('Sunlit couldn\u2019t go back. Please try again.');
                 }
             });
         }
@@ -1496,7 +1499,7 @@ button.note:hover { background: #1E2A37; }
     }
 
     // Pages can fake mouse and key events; only real ones from the user count,
-    // so a page can never make Lantern speak.
+    // so a page can never make Sunlit speak.
     function onPointerMove(event) {
         if (!event.isTrusted) return;
         pointer = { x: event.clientX, y: event.clientY };
@@ -1555,7 +1558,7 @@ button.note:hover { background: #1E2A37; }
     // ---------------------------------------------------------- clean page
 
     let cleanView = null;   // { el, article, model, paper, size, font, previousFocus, ... }
-    const PAPERS = [['cream', 'Cream', '#FBF3E0'], ['white', 'White', '#FFFFFF'], ['mint', 'Mint', '#E6F3EA'], ['night', 'Night', '#131A22']];
+    const PAPERS = [['cream', 'Cream', PALETTE.paperCream], ['white', 'White', PALETTE.paperWhite], ['mint', 'Mint', PALETTE.paperMint], ['night', 'Night', PALETTE.paperNight]];
     const SIZE_BY_SETTING = { sm: 18, md: 22, lg: 26, xl: 30 };
 
     const ALLOWED_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE', 'EM', 'STRONG', 'B', 'I', 'U', 'S', 'SUB', 'SUP', 'SMALL', 'MARK', 'A', 'IMG', 'FIGURE', 'FIGCAPTION', 'PICTURE', 'BR', 'HR', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'CAPTION', 'DL', 'DT', 'DD', 'SPAN', 'DIV', 'SECTION', 'ARTICLE', 'ABBR', 'TIME', 'Q', 'CITE']);
@@ -1628,11 +1631,11 @@ button.note:hover { background: #1E2A37; }
         try {
             if (typeof Readability === 'function') {
                 const clone = document.cloneNode(true);
-                clone.querySelectorAll('lantern-reader').forEach(el => el.remove());
+                clone.querySelectorAll('sunlit-reader').forEach(el => el.remove());
                 article = new Readability(clone, { charThreshold: 250, keepClasses: false }).parse();
             }
         } catch (error) {
-            console.warn('[Lantern] Could not tidy this page:', error);
+            console.warn('[Sunlit] Could not tidy this page:', error);
             article = null;
         }
         const found = !!(article && article.content && (article.textContent || '').trim().length >= 140);
@@ -1672,8 +1675,9 @@ button.note:hover { background: #1E2A37; }
             h1.textContent = (article.title || document.title || '').trim();
             const by = document.createElement('div');
             by.className = 'by';
-            by.setAttribute('data-lantern-skip', '');   // not read aloud
-            by.textContent = `${site} · about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+            by.setAttribute('data-sunlit-skip', '');   // not read aloud
+            const time = `about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+            by.textContent = site ? `${site} · ${time}` : time.charAt(0).toUpperCase() + time.slice(1);
             const body = document.createElement('div');
             body.className = 'body';
             body.appendChild(sanitizeArticle(article.content));
@@ -1920,11 +1924,11 @@ button.note:hover { background: #1E2A37; }
 
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!message || message.target === 'offscreen') return;
-        if (message.action === 'lanternRead') {
+        if (message.action === 'sunlitRead') {
             onReadMessage(message);
             return;
         }
-        if (message.action === 'lanternNotice') {
+        if (message.action === 'sunlitNotice') {
             // Something to tell the user with no read going (e.g. "Select some words first.").
             if (TOP && message.text) {
                 if (read && read.kind !== 'word') player.note(String(message.text));
@@ -1932,16 +1936,16 @@ button.note:hover { background: #1E2A37; }
             }
             return;
         }
-        if (message.action === 'lanternCapture') {
+        if (message.action === 'sunlitCapture') {
             sendResponse(captureSelection() || { text: '' });
             return;
         }
-        if (message.action === 'lanternCleanPage') {
+        if (message.action === 'sunlitCleanPage') {
             openCleanPage().then(sendResponse, error => sendResponse({ ok: false, error: String(error) }));
             return true;
         }
     });
 
-    self.LanternOnPage = { captureSelection, capturedWhileReading };
+    self.SunlitOnPage = { captureSelection, capturedWhileReading };
     loadSettings();
 })();

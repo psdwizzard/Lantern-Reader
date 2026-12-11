@@ -63,7 +63,7 @@ function playNextTabClip(player) {
     };
     clip.audio.onended = advance;
     clip.audio.onerror = event => {
-        console.error('[Lantern] Error playing audio chunk:', event);
+        console.error('[Sunlit] Error playing audio chunk:', event);
         advance();
     };
     applyTabSpeed(clip.audio);
@@ -79,7 +79,7 @@ function playNextTabClip(player) {
         });
     }, error => {
         if (player.paused) return;
-        console.error('[Lantern] Error starting audio playback:', error);
+        console.error('[Sunlit] Error starting audio playback:', error);
         advance();
     });
 }
@@ -123,13 +123,13 @@ function resumeTabPlayer() {
     tabPlayer.paused = false;
     if (tabPlayer.current) {
         applyTabSpeed(tabPlayer.current.audio);
-        tabPlayer.current.audio.play().catch(error => console.error('[Lantern] Could not resume:', error));
+        tabPlayer.current.audio.play().catch(error => console.error('[Sunlit] Could not resume:', error));
     } else {
         playNextTabClip(tabPlayer);
     }
 }
 
-// Clipboard fallback for Google Docs ONLY. Lantern normally reads the copied
+// Clipboard fallback for Google Docs ONLY. Sunlit normally reads the copied
 // text in its own offscreen document; this page-side copy is used only if that
 // fails, and only on docs.google.com, because a page can watch a textarea it
 // hosts. Google Docs paints its text on a <canvas>, so window.getSelection()
@@ -155,7 +155,7 @@ function readClipboardText() {
             text = textarea.value;
         }
     } catch (error) {
-        console.error('[Lantern] Clipboard read failed:', error);
+        console.error('[Sunlit] Clipboard read failed:', error);
     }
 
     document.body.removeChild(textarea);
@@ -188,7 +188,7 @@ function writeClipboardText(text) {
     try {
         ok = document.execCommand('copy');
     } catch (error) {
-        console.error('[Lantern] Clipboard write failed:', error);
+        console.error('[Sunlit] Clipboard write failed:', error);
     }
 
     document.body.removeChild(textarea);
@@ -217,13 +217,13 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
         // Used by the keyboard shortcut and the popup: a real DOM selection
         // (kept by onpage.js so it can be lit up while it is read). Never the
         // clipboard: in Google Docs the background reads the copied text itself.
-        const captured = self.LanternOnPage ? self.LanternOnPage.captureSelection() : null;
+        const captured = self.SunlitOnPage ? self.SunlitOnPage.captureSelection() : null;
         if (captured && captured.text.trim()) {
             sendResponse(captured);
             return;
         }
         const selection = window.getSelection().toString().trim();
-        const reading = !selection && self.LanternOnPage ? self.LanternOnPage.capturedWhileReading() : null;
+        const reading = !selection && self.SunlitOnPage ? self.SunlitOnPage.capturedWhileReading() : null;
         sendResponse(reading || { text: selection });
         return; // synchronous response
     }

@@ -1,5 +1,46 @@
 # Dev blog
 
+## 2026-12-12 — Renamed to Sunlit, "Bookcloth" redesign, site live over HTTPS
+
+**What changed:**
+- **Website live:** lanternreader.net now serves over HTTPS (GitHub Pages, cert to 2027-03-09). Re-adding the custom domain is what kicked off the stuck certificate.
+- **Why the rename:** lanternreader.com is a live app with the same name ("Lantern Reader – News & Podcasts", on iOS) and a near-identical brown and amber look. We dropped the name before launch.
+- **Name choice:** a name agent vetted ~75 options (domains, App Store, Chrome Web Store, US trademark search). Kenneth picked **Sunlit**. sunlitreader.com/.app/.org were free on 2026-12-12 and are not bought yet. This is not legal trademark clearance.
+- **Rename** (Codex gpt-6-sol), across the extension, server, Mac app, website and docs:
+  - Lantern-metaphor copy was reworded plainly.
+  - The Mac app moved to `installer/macos/Sunlit/` as `com.sunlitreader.mac`, `dist/Sunlit.app` and `dist/Sunlit-2.0.0.dmg`. It moves the old App Support folder to the new one once.
+  - The server accepts `X-Sunlit` and the legacy `X-Lantern`.
+  - Storage keys keep their `lantern` prefix on purpose.
+- **Brand:** made with the canvas-design skill. The philosophy is "Paper Daylight", and there were two boards in `docs/design/sunlit/`. Kenneth picked **Bookcloth**:
+  - colors: paper #FBF7EF, forest #1F3A2E, peach sun #F2A07B, terracotta #9C4A2A, highlight #FFE58A
+  - type: Young Serif for the name only, Atkinson Hyperlegible for everything else
+  - the mark is a half-sun on two lines of text
+- **Redesign** (Opus) applied Bookcloth everywhere (dark forest is the default) and dropped the glow motif. It also fixed the design review's findings:
+  - Dyslexic mode now adds spacing instead of tightening it.
+  - New hero ("Hear any page in a voice you love."), a "Get Sunlit free" button that leads to a Get started section, and a mobile "Send the link to my computer" button.
+  - Paragraphs are capped at 62ch, and light-mode buttons have edges.
+  - Hint text passes AA, and the technical credits sit behind a disclosure.
+  - The mini player uses 15px labels; the Library and popup polish is done.
+  - The Mac menu-bar icon is a monochrome template image.
+  - The palette is the same in tokens.css, site.css, Brand.swift and onpage.js.
+  - Screenshots are in `docs/design/sunlit/shots/`.
+
+**State:**
+- 13 server tests pass, and every JS file passes `node --check`.
+- The live :8020 server runs the new code (111 voices, both headers checked).
+- Sunlit.app and the DMG are built (unsigned).
+
+**Where we left off:** this push deploys the redesigned site. Kenneth should:
+- reload the extension in Chrome
+- delete the old Lantern Reader.app, which grabs port 8020 if opened
+
+**Open / TODO:**
+- Kenneth to buy sunlitreader.com. Then move the Pages domain and DNS, and rename the GitHub repo to Sunlit (URLs still point to psdwizzard/Lantern-Reader and lanternreader.net).
+- Trademark attorney check on "Sunlit".
+- Kyutai email: hold until the domain and repo rename are done, then update the links in `docs/kyutai-email-draft.md`.
+- The LaunchAgent label is still `net.lanternreader.server` (local only).
+- Kirby is offline. Evidence is pending in `.kirby/sunlit-direction-r1/` and `.kirby/sunlit-closeout-r1/`.
+
 ## 2026-12-10 — Lantern Reader: rebuild, review fixes, Mac app, website
 
 **What changed:** Pocket Read Aloud became **Lantern Reader**, a free reading tool for people with

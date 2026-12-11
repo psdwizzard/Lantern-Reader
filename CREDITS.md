@@ -1,6 +1,6 @@
 # Credits
 
-Lantern Reader is free and open source (MIT). It stands on the work of these people and
+Sunlit is free and open source (MIT). It stands on the work of these people and
 projects. Thank you.
 
 ## Speech
@@ -30,8 +30,10 @@ licence we could not verify.
 - **OpenDyslexic** by Abbie Gonzalez.
 - **Lexend** by Bonnie Shaver-Troup, Thomas Jockin and the Lexend project.
 - **Atkinson Hyperlegible** by the Braille Institute of America.
+- **Young Serif** by Bastien Sozeau (noirblancrouge) and the Young Serif Project Authors. Used for the
+  Sunlit name and big headings. <https://github.com/noirblancrouge/YoungSerif>
 
-Licence texts are in `extension/fonts/`.
+Licence texts are in `extension/fonts/` and `website/assets/fonts/`.
 
 ## Code
 - **Mozilla Readability** 0.6.0 (Apache-2.0) — powers "Clean page". `extension/vendor/Readability.js`.
@@ -39,5 +41,5 @@ Licence texts are in `extension/fonts/`.
 
 ## People
 - Thanks to **[fal.ai](https://fal.ai)** for their help in developing this project.
-- Lantern Reader grew out of [XTTS Read Aloud](https://github.com/psdwizzard/XTTS-Read-Aloud)
-  and Pocket Read Aloud.
+- Sunlit grew out of [XTTS Read Aloud](https://github.com/psdwizzard/XTTS-Read-Aloud),
+  Pocket Read Aloud and Lantern Reader.

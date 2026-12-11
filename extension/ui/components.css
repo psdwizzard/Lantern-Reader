@@ -1,5 +1,5 @@
 /* ============================================================
-   Lantern Reader — shared components (needs tokens.css first)
+   Sunlit — shared components (needs tokens.css first)
    Class prefix: lr-   State: native (:hover, :disabled) + ARIA
    (aria-pressed, aria-checked, aria-selected, aria-busy, aria-invalid)
    ============================================================ */
@@ -15,10 +15,7 @@ body {
   line-height: var(--lr-leading);
   letter-spacing: var(--lr-tracking);
   color: var(--lr-text);
-  background:
-    radial-gradient(900px 420px at 50% -160px, var(--lr-bg-glow), transparent 70%),
-    var(--lr-bg);
-  background-attachment: fixed;
+  background: var(--lr-bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,7 +26,7 @@ h3 { font-size: var(--lr-text-lg); line-height: var(--lr-leading-tight); font-we
 button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 a { color: var(--lr-accent-text); text-underline-offset: 3px; }
 
-/* One focus ring for everything. Blue, never amber. */
+/* One focus ring for everything. Blue, never the sun colour. */
 :focus-visible {
   outline: 3px solid var(--lr-focus);
   outline-offset: 2px;
@@ -63,10 +60,9 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
 .lr-btn:active { transform: scale(0.98); }
 .lr-btn:disabled, .lr-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-.lr-btn--primary { background: var(--lr-accent); color: var(--lr-on-accent); border-color: transparent; font-weight: var(--lr-weight-bold); box-shadow: var(--lr-glow); }
+.lr-btn--primary { background: var(--lr-accent); color: var(--lr-on-accent); border-color: var(--lr-accent-edge); font-weight: var(--lr-weight-bold); }
 .lr-btn--primary:hover { background: var(--lr-accent-hover); }
 .lr-btn--primary:active { background: var(--lr-accent-press); }
-.lr-btn--primary:disabled { box-shadow: none; }
 
 .lr-btn--ghost { background: transparent; border-color: transparent; }
 .lr-btn--ghost:hover { background: var(--lr-surface-2); }
@@ -114,7 +110,7 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
 .lr-hear--say .lr-i { fill: none; stroke: currentColor; }
 .lr-hear--lg { width: 64px; height: 64px; }
 .lr-hear--lg .lr-i { width: 28px; height: 28px; }
-.lr-hear[aria-pressed="true"] { background: var(--lr-accent); color: var(--lr-on-accent); box-shadow: var(--lr-glow); }
+.lr-hear[aria-pressed="true"] { background: var(--lr-accent); color: var(--lr-on-accent); border-color: var(--lr-accent-edge); }
 .lr-hear[aria-busy="true"] .lr-i { display: none; }
 .lr-hear[aria-busy="true"]::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: lr-spin 0.8s linear infinite; }
 
@@ -140,7 +136,7 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
   background: var(--lr-surface-3); color: var(--lr-text-2);
   font-size: var(--lr-text-xs); font-weight: var(--lr-weight-medium); line-height: 1.5; white-space: nowrap;
 }
-.lr-badge--yours { background: var(--lr-accent-wash); color: var(--lr-accent-text); }
+.lr-badge--yours { background: transparent; color: var(--lr-accent-text); box-shadow: inset 0 0 0 1.5px var(--lr-accent-line); }
 .lr-badge--starter { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lr-border-strong); }
 
 /* ---------- Switch. <button role="switch" aria-checked> ---------- */
@@ -158,11 +154,11 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
   background: var(--lr-text-2);
   transition: transform var(--lr-base) var(--lr-ease), background var(--lr-base) var(--lr-ease);
 }
-.lr-switch[aria-checked="true"] { background: var(--lr-accent); border-color: var(--lr-accent); }
+.lr-switch[aria-checked="true"] { background: var(--lr-accent); border-color: var(--lr-accent-edge); }
 .lr-switch[aria-checked="true"]::after {
   transform: translateX(24px); background: var(--lr-on-accent);
   /* tick inside the knob, so "on" is not colour alone */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFC56B' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F2A07B' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
   background-size: 15px; background-position: center; background-repeat: no-repeat;
 }
 .lr-switch:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -183,9 +179,10 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
 .lr-error { display: flex; gap: 6px; align-items: center; color: var(--lr-danger); font-size: var(--lr-text-sm); }
 .lr-select {
   appearance: none; padding-right: 44px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A0AE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238DA99A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center; background-size: 22px;
 }
+[data-theme="light"] .lr-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E7B73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
 .lr-search { position: relative; }
 .lr-search .lr-i { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--lr-text-3); pointer-events: none; }
 .lr-search .lr-input { padding-left: 46px; }
@@ -250,8 +247,8 @@ a { color: var(--lr-accent-text); text-underline-offset: 3px; }
 .lr-empty .lr-i { width: 48px; height: 48px; color: var(--lr-accent-text); }
 
 /* ---------- Brand lock-up ---------- */
-.lr-brand { display: flex; align-items: center; gap: var(--lr-3); font-weight: var(--lr-weight-bold); font-size: var(--lr-text-lg); color: var(--lr-text); text-decoration: none; }
-.lr-brand svg { width: 36px; height: 36px; flex: none; }
+.lr-brand { display: flex; align-items: center; gap: 10px; font-family: var(--lr-font-display); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: -0.005em; color: var(--lr-text); text-decoration: none; }
+.lr-brand svg { width: 30px; height: 30px; flex: none; }
 
 /* ---------- "Sound is playing" bars ---------- */
 .lr-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; color: var(--lr-accent-text); }

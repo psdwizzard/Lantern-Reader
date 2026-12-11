@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Lantern Reader</title>
+<title>Sunlit</title>
 <link rel="stylesheet" href="ui/fonts.css">
 <link rel="stylesheet" href="ui/tokens.css">
 <link rel="stylesheet" href="ui/components.css">
@@ -13,8 +13,7 @@
 html, body { width: 380px; }
 body {
   position: relative; overflow: hidden;
-  background: radial-gradient(420px 220px at 50% -90px, var(--lr-bg-glow), transparent 70%), var(--lr-bg);
-  background-attachment: scroll;
+  background: var(--lr-bg);
 }
 body.is-picking { height: 600px; }
 .pop { display: flex; flex-direction: column; gap: var(--lr-4); padding: var(--lr-3) var(--lr-4) var(--lr-4); }
@@ -26,7 +25,10 @@ body.is-picking { height: 600px; }
 .pop-head .lr-btn { margin-right: calc(var(--lr-2) * -1); color: var(--lr-text-2); }
 
 /* Play / Stop */
-.pop-play { display: grid; grid-template-columns: 1fr auto; gap: var(--lr-3); }
+.pop-play { display: flex; gap: var(--lr-3); }
+.pop-play > #playBtn { flex: 1; }
+/* Stop only shows while something is playing (a disabled grey slab read as broken). */
+.pop-play > #stopBtn:disabled { display: none; }
 .pop-play .lr-i { width: 28px; height: 28px; fill: currentColor; stroke: none; }
 .pop-status { display: flex; align-items: center; gap: var(--lr-2); min-height: 24px; margin-top: calc(var(--lr-2) * -1); font-size: var(--lr-text-sm); color: var(--lr-text-2); }
 .pop-status .lr-spinner { width: 16px; height: 16px; color: var(--lr-accent-text); }
@@ -42,7 +44,7 @@ body.is-picking { height: 600px; }
 .voice-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-name .lr-i { color: var(--lr-accent-text); fill: currentColor; }
 .voice-meta { display: grid; gap: 4px; min-width: 0; }
-.voice-meta .lr-badges { flex-wrap: nowrap; overflow: hidden; }
+.voice-meta .lr-badges { flex-wrap: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
 .voicebox .chev { color: var(--lr-text-2); margin-right: var(--lr-1); }
 .voicebox .lr-hear:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -79,7 +81,7 @@ body.is-picking { height: 600px; }
 .opt { display: flex; align-items: center; gap: var(--lr-3); min-height: 64px; padding: var(--lr-2); border-radius: var(--lr-radius-md); cursor: pointer; border: var(--lr-border-w) solid transparent; }
 .opt:hover, .opt.is-active { background: var(--lr-surface-2); }
 .opt.is-active { border-color: var(--lr-focus); }
-.opt[aria-selected="true"] { background: var(--lr-accent-wash); }
+.opt[aria-selected="true"] { background: var(--lr-accent-wash); box-shadow: inset 0 0 0 1.5px var(--lr-accent-line); }
 .opt .tick { color: var(--lr-accent-text); visibility: hidden; }
 .opt[aria-selected="true"] .tick { visibility: visible; }
 .opt .lr-iconbtn { margin: 0 -6px; }
@@ -90,9 +92,9 @@ body.is-picking { height: 600px; }
 <body>
 <script src="ui/icons.js"></script>
 
-<main class="pop" id="main" aria-label="Lantern Reader">
+<main class="pop" id="main" aria-label="Sunlit">
   <header class="pop-head">
-    <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Lantern Reader</span>
+    <span class="lr-brand"><svg aria-hidden="true"><use href="#lr-mark"/></svg>Sunlit</span>
     <button class="lr-btn lr-btn--ghost lr-btn--sm" id="settingsBtn" type="button"><svg class="lr-i" aria-hidden="true"><use href="#i-cog"/></svg>Settings</button>
   </header>
 
@@ -102,7 +104,7 @@ body.is-picking { height: 600px; }
     <div class="lr-grow">
       <b id="noticeTitle"></b><span id="noticeText"></span>
       <div class="notice-actions" id="noticeActions">
-        <button class="lr-btn lr-btn--primary lr-btn--sm" id="retryBtn" type="button">Light it again</button>
+        <button class="lr-btn lr-btn--primary lr-btn--sm" id="retryBtn" type="button">Try again</button>
         <button class="lr-btn lr-btn--sm lr-btn--ghost" id="hearHelpBtn" type="button" aria-pressed="false"><svg class="lr-i lr-i--sm" aria-hidden="true"><use href="#i-sound"/></svg><span>Hear help</span></button>
       </div>
     </div>

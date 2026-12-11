@@ -1,11 +1,11 @@
-// Lantern Reader Settings page (spec section 6). Everything saves itself to
-// LanternSettings (chrome.storage.sync) and the page live-updates when settings
+// Sunlit Settings page (spec section 6). Everything saves itself to
+// SunlitSettings (chrome.storage.sync) and the page live-updates when settings
 // change here, in the popup, or on another computer.
 (function () {
     const $ = id => document.getElementById(id);
-    const S = window.LanternSettings;
-    const V = window.LanternVoices;
-    const API = window.LanternApi;
+    const S = window.SunlitSettings;
+    const V = window.SunlitVoices;
+    const API = window.SunlitApi;
 
     let settings = null;
     let voices = [];
@@ -53,7 +53,7 @@
         try {
             await S.setSettings(values);
         } catch (error) {
-            console.warn('[Lantern] Could not save settings:', error);
+            console.warn('[Sunlit] Could not save settings:', error);
             Object.assign(settings, before);
             try { Object.assign(settings, await S.getSettings(Object.keys(values))); } catch (e) { /* keep `before` */ }
             $('syncText').textContent = 'Couldn’t save. Please try again.';
@@ -113,7 +113,7 @@
     function handleServerError(error) {
         if (error && error.code === 'server_unreachable') setServer(false);
         // e.g. "Spanish isn't downloaded yet. Open Settings to get it."
-        else toast((error instanceof window.LanternApiError && error.message) || 'We could not play that. Please try again.');
+        else toast((error instanceof window.SunlitApiError && error.message) || 'We could not play that. Please try again.');
     }
 
     // ---------- toast with Undo (8 s, pauses on hover/focus) ----------
@@ -183,7 +183,7 @@
     // ---------- Voices ----------
 
     function renderVoiceCount() {
-        if (serverOk === false) { $('voiceCount').textContent = 'We can’t see your voices while your lantern is out.'; return; }
+        if (serverOk === false) { $('voiceCount').textContent = 'We can’t see your voices while Sunlit isn’t running.'; return; }
         const starters = voices.filter(v => v.kind === 'starter').length;
         const yours = voices.length - starters;
         $('voiceCount').textContent = `${starters} starter ${starters === 1 ? 'voice' : 'voices'} · ${yours} of yours`;
@@ -196,7 +196,7 @@
         { key: 'highlightSentence', demo: 'sentence', title: 'Light up the sentence', line: 'Shows which sentence is being read.' },
         { key: 'highlightWord', demo: 'word', title: 'Light up each word', line: 'Follows along, one word at a time.' },
         { key: 'readingRuler', demo: 'ruler', title: 'Reading ruler', line: 'Dims the page so one line stands out.' },
-        { key: 'cleanPage', demo: 'reader', title: 'Clean page', line: 'Hides ads and clutter. Open it from the Lantern button.' },
+        { key: 'cleanPage', demo: 'reader', title: 'Clean page', line: 'Hides ads and clutter. Open it from the Sunlit button.' },
         { key: 'clickToHear', demo: 'tap', title: 'Click a word to hear it', line: `Stuck on a word? Hold ${IS_MAC ? 'Option' : 'Alt'} and click it.` }
     ];
 
@@ -396,8 +396,8 @@
         const dot = $('serverDot');
         dot.className = 'dot ' + (ok === null ? '' : ok ? 'is-ok' : 'is-out');
         $('serverText').textContent = ok === null ? 'Checking…'
-            : ok ? 'Lantern is running on this computer.'
-            : 'Your lantern has gone out. Open the Lantern app on this computer, then try again.';
+            : ok ? 'Sunlit is running on this computer.'
+            : 'Sunlit isn’t running. Open the Sunlit app on this computer, then try again.';
         $('serverActions').hidden = ok !== false;
         renderVoiceCount();
     }
@@ -435,10 +435,10 @@
         result.textContent = 'Testing…';
         try {
             await API.health();
-            result.textContent = '✓ It works. Lantern answered.';
+            result.textContent = '✓ It works. Sunlit answered.';
             setServer(true);
         } catch (error) {
-            result.textContent = 'No answer at that address. Check it, and that the Lantern app is open.';
+            result.textContent = 'No answer at that address. Check it, and that the Sunlit app is open.';
             setServer(false);
         }
     }
@@ -457,9 +457,9 @@
             clicks.length = 0;
             const next = settings.accent === 'emerald' ? 'amber' : 'emerald';
             save({ accent: next });
-            window.LanternLook.apply({ ...settings, accent: next });
+            window.SunlitLook.apply({ ...settings, accent: next });
             celebrate(event);
-            $('aboutLive').textContent = next === 'emerald' ? 'Emerald lantern on.' : 'Amber lantern back on.';
+            $('aboutLive').textContent = next === 'emerald' ? 'Emerald color on.' : 'Amber color on.';
         });
     }
 
@@ -486,7 +486,7 @@
     }
 
     async function init() {
-        window.LanternLook.start();
+        window.SunlitLook.start();
         settings = await S.getSettings();
         buildHelp();
         renderAll();
@@ -496,13 +496,13 @@
         renderShortcut();
 
         document.querySelectorAll('[data-library]').forEach(button => button.addEventListener('click', () => openLibrary(button.dataset.library)));
-        radioGroup($('themeSeg'), value => { save({ theme: value }); setRadio($('themeSeg'), value); window.LanternLook.apply({ ...settings, theme: value }); });
-        radioGroup($('fontCards'), value => { save({ readingFont: value }); setRadio($('fontCards'), value); window.LanternLook.apply({ ...settings, readingFont: value }); });
+        radioGroup($('themeSeg'), value => { save({ theme: value }); setRadio($('themeSeg'), value); window.SunlitLook.apply({ ...settings, theme: value }); });
+        radioGroup($('fontCards'), value => { save({ readingFont: value }); setRadio($('fontCards'), value); window.SunlitLook.apply({ ...settings, readingFont: value }); });
         $('size').addEventListener('input', event => {
             const key = SIZE_KEYS[Number(event.target.value)] || 'md';
             settings.textSize = key;
             renderLook();
-            window.LanternLook.apply({ ...settings, textSize: key });
+            window.SunlitLook.apply({ ...settings, textSize: key });
         });
         $('size').addEventListener('change', event => save({ textSize: SIZE_KEYS[Number(event.target.value)] || 'md' }));
         $('changeKeys').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
@@ -537,5 +537,5 @@
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
 
-    init().catch(error => console.error('[Lantern] Settings failed to start:', error));
+    init().catch(error => console.error('[Sunlit] Settings failed to start:', error));
 })();

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Lantern Reader",
+  "name": "Sunlit",
   "version": "2.0.0",
   "description": "Pick some words and hear them read aloud in a warm, natural voice, even your own. Free, private, and it runs on your computer.",
   "permissions": [
@@ -28,7 +28,7 @@
       "48": "images/icon48.png",
       "128": "images/icon128.png"
     },
-    "default_title": "Lantern Reader"
+    "default_title": "Sunlit"
   },
   "content_scripts": [
     {

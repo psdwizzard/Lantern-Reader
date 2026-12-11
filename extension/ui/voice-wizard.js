@@ -1,13 +1,13 @@
-// Lantern Reader · Add-a-voice wizard (spec §8). A modal <dialog id="wizard"> over the Voice Library.
+// Sunlit · Add-a-voice wizard (spec §8). A modal <dialog id="wizard"> over the Voice Library.
 // Needs ui/settings.js, ui/api.js, ui/hear.js, ui/wav.js.
 //
-//   LanternWizard.open({ opener, cloning, toast, onSaved(voice), onRemoved(voice), onDone(voice), onCloningChanged(bool) })
+//   SunlitWizard.open({ opener, cloning, toast, onSaved(voice), onRemoved(voice), onDone(voice), onCloningChanged(bool) })
 (function () {
     'use strict';
-    const Api = window.LanternApi;
-    const Hear = window.LanternHear;
-    const Wav = window.LanternWav;
-    const S = window.LanternSettings;
+    const Api = window.SunlitApi;
+    const Hear = window.SunlitHear;
+    const Wav = window.SunlitWav;
+    const S = window.SunlitSettings;
 
     const $ = (sel, el) => (el || dlg).querySelector(sel);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,7 +161,7 @@
             m.chunks = []; m.raw = null; m.line = 0;
             go('record');
         } catch (error) {
-            m.error = error.lantern || { title: 'Something went wrong', text: ' Please try again.', retry: true };
+            m.error = error.sunlit || { title: 'Something went wrong', text: ' Please try again.', retry: true };
             renderSource();
             const errBox = $('#wz-err [role="alert"]');
             if (errBox) live(errBox.textContent);
@@ -196,32 +196,32 @@
     // ------------------------------------------------------------------ recorder
     const rec = { stream: null, ctx: null, source: null, analyser: null, proc: null, recording: false, capturing: false, level: 0, raf: 0, loop: 0, lineAction: null, buf: null, lastAria: 0, nudge: '', announced: 0 };
 
-    function lanternError(title, text, retry = true) { const e = new Error(title); e.lantern = { title, text, retry }; return e; }
+    function sunlitError(title, text, retry = true) { const e = new Error(title); e.sunlit = { title, text, retry }; return e; }
 
     async function openMic() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw lanternError('Lantern can’t hear the microphone', ' This browser has no microphone access.', false);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw sunlitError('Sunlit can’t hear the microphone', ' This browser has no microphone access.', false);
         try {
             rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
         } catch (error) {
-            if (error.name === 'NotFoundError') throw lanternError('We can’t find a microphone', ' Plug one in, then try again.');
-            throw lanternError('Lantern can’t hear the microphone', ' Click the lock in the address bar and allow the microphone.');
+            if (error.name === 'NotFoundError') throw sunlitError('We can’t find a microphone', ' Plug one in, then try again.');
+            throw sunlitError('Sunlit can’t hear the microphone', ' Click the lock in the address bar and allow the microphone.');
         }
         buildGraph();
     }
 
     async function openComputer() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw lanternError('This computer can’t share its sound', ' Try “Use a file” instead.', false);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw sunlitError('This computer can’t share its sound', ' Try “Use a file” instead.', false);
         let stream;
         try {
             stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
         } catch (error) {
-            throw lanternError('Nothing was shared', ' Press Next, pick a tab, and tick “Share tab audio”.');
+            throw sunlitError('Nothing was shared', ' Press Next, pick a tab, and tick “Share tab audio”.');
         }
         stream.getVideoTracks().forEach(t => t.stop());
         const audio = stream.getAudioTracks();
         if (!audio.length) {
             stream.getTracks().forEach(t => t.stop());
-            throw lanternError('We could not hear any sound', ' Pick it again and tick “Share tab audio” (or “Share system audio”).');
+            throw sunlitError('We could not hear any sound', ' Pick it again and tick “Share tab audio” (or “Share system audio”).');
         }
         rec.stream = new MediaStream(audio);
         audio[0].addEventListener('ended', () => { if (m && m.step === 'record' && rec.recording) setRecording(false); });
@@ -379,7 +379,7 @@
         if (!rec.stream) {
             // Came back here (Back from step 3, "Record some more"): open the source again.
             const reopen = m.source === 'computer' ? openComputer : openMic;
-            reopen().catch(error => { m.error = error.lantern || null; go('source'); });
+            reopen().catch(error => { m.error = error.sunlit || null; go('source'); });
         } else if (!rec.raf) tick();
         showLine(m.line || 0, '');
         updateRecordFoot();
@@ -674,7 +674,7 @@
             btn.removeAttribute('aria-busy');
             if (error.code === 'voice_model_not_set_up') { if (opts.onCloningChanged) opts.onCloningChanged(false); go('setup'); return; }
             m.saveError = error.code === 'server_unreachable'
-                ? { title: 'Your lantern has gone out', text: ' Open the Lantern app on this computer, then try again. Your recording is safe.' }
+                ? { title: 'Sunlit isn’t running', text: ' Open the Sunlit app on this computer, then try again. Your recording is safe.' }
                 : { title: 'We could not save it', text: ' ' + (error.message || 'Please try again.') };
             renderCheck();
             const alert = dlg.querySelector('[role="alert"]');
@@ -712,8 +712,8 @@
                 making.hidden = true;
                 $('#wz-done-err').innerHTML = notice('danger', 'This voice did not load', ' ' + error.message, `<button type="button" class="lr-btn lr-btn--sm" data-act="hear-new-retry">Try again</button>`);
             });
-        document.addEventListener('lantern-hear', function onPlay(e) {
-            if (e.detail.key === `voice:${m && m.saved && m.saved.id}` && e.detail.state !== 'loading') { making.hidden = true; document.removeEventListener('lantern-hear', onPlay); }
+        document.addEventListener('sunlit-hear', function onPlay(e) {
+            if (e.detail.key === `voice:${m && m.saved && m.saved.id}` && e.detail.state !== 'loading') { making.hidden = true; document.removeEventListener('sunlit-hear', onPlay); }
         });
     }
 
@@ -759,18 +759,18 @@
             title: lit ? 'All set' : 'One more step to add voices',
             label: 'One more step to add voices',
             body: `<div class="say"><button type="button" class="lr-hear lr-hear--say" data-act="say-setup" aria-pressed="false" aria-label="Hear this" title="Hear this">${icon('sound')}</button>
-                <span>To copy a voice, Lantern needs a free key. It takes about 2 minutes. You only do it once. A grown-up can help.</span></div>
+                <span>To copy a voice, Sunlit needs a free key. It takes about 2 minutes. You only do it once. A grown-up can help.</span></div>
               <ol class="setup-steps">
                 <li><span class="step-n" style="${lit ? 'background:var(--lr-ok-wash);color:var(--lr-ok)' : ''}">${lit ? icon('check', 'lr-i--sm') : 1}</span><span class="lr-grow"><b>Make a free Hugging Face account</b></span>
                   <a class="lr-btn lr-btn--sm" href="${HF_JOIN}" target="_blank" rel="noopener">Open Hugging Face${icon('open', 'lr-i--sm')}</a></li>
                 <li><span class="step-n" style="${lit ? 'background:var(--lr-ok-wash);color:var(--lr-ok)' : ''}">${lit ? icon('check', 'lr-i--sm') : 2}</span><span class="lr-grow"><b>Say yes to the voice rules</b><div class="lr-hint">Opens a page. Press “Agree”.</div></span>
                   <a class="lr-btn lr-btn--sm" href="${HF_MODEL}" target="_blank" rel="noopener">Open the page${icon('open', 'lr-i--sm')}</a></li>
-                <li><span class="step-n" style="${lit ? 'background:var(--lr-ok-wash);color:var(--lr-ok)' : ''}">${lit ? icon('check', 'lr-i--sm') : 3}</span><span class="lr-grow"><b>Finish the setup on this computer</b><div class="lr-hint">The Lantern app asks for your key once. Then press Check.</div></span>
+                <li><span class="step-n" style="${lit ? 'background:var(--lr-ok-wash);color:var(--lr-ok)' : ''}">${lit ? icon('check', 'lr-i--sm') : 3}</span><span class="lr-grow"><b>Finish the setup on this computer</b><div class="lr-hint">The Sunlit app asks for your key once. Then press Check.</div></span>
                   <button type="button" class="lr-btn lr-btn--sm" data-act="setup-check">Check</button></li>
               </ol>
               <div role="status" id="wz-setup-result">${lit ? notice('ok', 'All set', ' You can add voices now.')
                 : result === 'not-yet' ? notice('warn', 'Not yet', ' Finish the setup on this computer, then press Check again.')
-                : result === 'down' ? notice('danger', 'Your lantern has gone out', ' Open the Lantern app on this computer, then press Check.') : ''}</div>
+                : result === 'down' ? notice('danger', 'Sunlit isn’t running', ' Open the Sunlit app on this computer, then press Check.') : ''}</div>
               <p class="lr-hint">Starter voices work without this.</p>`,
             foot: `<button type="button" class="lr-btn lr-btn--ghost" data-act="close">Not now</button>
               <div class="end"><button type="button" class="lr-btn ${lit ? 'lr-btn--primary' : ''}" data-act="setup-go" ${lit ? '' : 'disabled'}>Add a voice${icon('right')}</button></div>`
@@ -805,7 +805,7 @@
             case 'next': nextFromSource(); break;
             case 'say-source': Hear.speak('Where is the voice? You can record your voice. You can use a file you already have. Or you can record this computer, like a video playing in a tab. You need about 30 seconds of one person talking. A quiet room is best.', { button: btn, label: 'Hear these choices' }); break;
             case 'say-computer': Hear.speak('Press Record. Then play the video now. We are listening.', { button: btn, label: 'Hear what to do' }); break;
-            case 'say-setup': Hear.speak('To copy a voice, Lantern needs a free key. It takes about 2 minutes. You only do it once. A grown-up can help.', { button: btn, label: 'Hear this' }); break;
+            case 'say-setup': Hear.speak('To copy a voice, Sunlit needs a free key. It takes about 2 minutes. You only do it once. A grown-up can help.', { button: btn, label: 'Hear this' }); break;
             case 'draft-resume': if (draft) { m = draft; m.step = 'check'; m.saved = null; go(m.raw || m.chunks.length ? 'check' : 'source'); } break;
             case 'draft-drop': draft = null; renderSource(); focusTitle(); break;
             case 'rec': setRecording(!rec.recording); break;
@@ -932,5 +932,5 @@
         else if (opts.opener && opts.opener.isConnected) opts.opener.focus();
     }
 
-    window.LanternWizard = { open, close };
+    window.SunlitWizard = { open, close };
 })();

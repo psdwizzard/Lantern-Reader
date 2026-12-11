@@ -1,6 +1,6 @@
-// Lantern Reader "Look" settings on our own pages: theme, accent, reading font, text size.
+// Sunlit "Look" settings on our own pages: theme, accent, reading font, text size.
 // Load in <head> (no defer) so the cached look applies before first paint, then call
-// LanternLook.start() once ui/settings.js has loaded to follow live changes.
+// SunlitLook.start() once ui/settings.js has loaded to follow live changes.
 (function (root) {
     const KEYS = ['theme', 'accent', 'readingFont', 'textSize'];
     const html = document.documentElement;
@@ -19,11 +19,11 @@
     apply(cached);
 
     async function start() {
-        const s = await root.LanternSettings.getSettings(KEYS);
+        const s = await root.SunlitSettings.getSettings(KEYS);
         cached = s;
         apply(s);
         try { localStorage.setItem('lanternLook', JSON.stringify(s)); } catch (e) { /* private mode */ }
-        root.LanternSettings.onSettingsChanged(changes => {
+        root.SunlitSettings.onSettingsChanged(changes => {
             if (!KEYS.some(k => k in changes)) return;
             cached = { ...cached, ...changes };
             apply(cached);
@@ -31,5 +31,5 @@
         });
     }
 
-    root.LanternLook = { start, apply };
+    root.SunlitLook = { start, apply };
 })(window);

@@ -1,16 +1,16 @@
-<p align="center"><img src="docs/logo.png" width="160" alt="Lantern Reader logo"></p>
+<p align="center"><img src="docs/logo.png" width="160" alt="Sunlit logo"></p>
 
-# Lantern Reader
+# Sunlit
 
-**Light the way to reading.** Select text on any web page and hear it read aloud in a natural
+**Read with ease.** Select text on any web page and hear it read aloud in a natural
 voice, even your own or a loved one's. Free. Private. No account.
 
-Lantern Reader is a Chrome extension plus a small text-to-speech app that runs entirely on your
+Sunlit is a Chrome extension plus a small text-to-speech app that runs entirely on your
 own computer, built on [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts). It was
 made for people with dyslexia and other reading difficulties, by someone who couldn't read until
 he was twelve. It will always be free.
 
-> **Just want to use it?** The installers and a plain-language guide live on the Lantern Reader
+> **Just want to use it?** The installers and a plain-language guide live on the Sunlit
 > website (see `website/`). This README is for people who want to run it from source.
 
 ## What it does
@@ -49,9 +49,9 @@ cd Lantern-Reader
 Then load the extension:
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and pick the `extension/` folder.
-3. Pin Lantern Reader to the toolbar.
+3. Pin Sunlit to the toolbar.
 
-Highlight text and press **Play**, right-click → **Read aloud with Lantern**, or press
+Highlight text and press **Play**, right-click → **Read aloud with Sunlit**, or press
 `Ctrl+Shift+S`.
 
 ### Adding your own voices (optional Hugging Face step)
@@ -83,7 +83,7 @@ Set these in the environment or in a `local.env` file next to `run.sh` (not comm
 
 ### Another computer on your network
 
-Run `HOST=0.0.0.0 ./run.sh` on the server machine, then enter its IP address in Lantern's
+Run `HOST=0.0.0.0 ./run.sh` on the server machine, then enter its IP address in Sunlit's
 Settings → Connection. Only do this on a network you trust: the server has no authentication.
 
 ### Relay mode (behind a reverse proxy)
@@ -94,8 +94,8 @@ choose **Relay** in Settings → Connection and enter the public URL. The extens
 
 ## Troubleshooting
 
-**"Your lantern has gone out"** — the extension can't reach the server. Start it (`./run.sh` or
-the Lantern app) and press **Light it again**.
+**"Sunlit isn't running"** — the extension can't reach the server. Start it (`./run.sh` or
+the Sunlit app) and press **Try again**.
 
 **"address already in use"** — something else is on port 8020, often an older copy of this
 server. Close it and try again.

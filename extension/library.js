@@ -1,10 +1,10 @@
-// Lantern Reader · Voice Library (voices, mixes, and the door to the Add-a-voice wizard).
+// Sunlit · Voice Library (voices, mixes, and the door to the Add-a-voice wizard).
 // Needs ui/settings.js, ui/api.js, ui/hear.js, ui/wav.js and ui/voice-wizard.js.
 (function () {
     'use strict';
-    const S = window.LanternSettings;
-    const Api = window.LanternApi;
-    const Hear = window.LanternHear;
+    const S = window.SunlitSettings;
+    const Api = window.SunlitApi;
+    const Hear = window.SunlitHear;
 
     const LANGS = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', nl: 'Nederlands' };
     const SEXES = [['female', 'Female'], ['male', 'Male'], ['other', 'Other']];
@@ -259,7 +259,7 @@
 
     function stateCard({ kind, title, text, button }) {
         const art = kind === 'down'
-            ? `<svg class="unlit-lantern" aria-hidden="true"><use href="#lr-mark"/></svg>`
+            ? `<svg class="unlit-sunlit" aria-hidden="true"><use href="#lr-mark"/></svg>`
             : icon(kind === 'error' ? 'warn' : kind === 'loading' ? 'sound' : 'search');
         return `<div class="lr-card lr-empty state" ${kind === 'down' || kind === 'error' ? 'role="alert"' : ''}>${art}<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${button || ''}</div>`;
     }
@@ -277,7 +277,7 @@
             els.count.textContent = '';
             els.grid.hidden = true;
             els.voicesState.innerHTML = st === 'down'
-                ? stateCard({ kind: 'down', title: 'Your lantern has gone out', text: 'Open the Lantern app on this computer. Then light it again.', button: `<button type="button" class="lr-btn lr-btn--primary" data-act="retry">${icon('undo')}Light it again</button>` })
+                ? stateCard({ kind: 'down', title: 'Sunlit isn’t running', text: 'Open the Sunlit app on this computer. Then try again.', button: `<button type="button" class="lr-btn lr-btn--primary" data-act="retry">${icon('undo')}Try again</button>` })
                 : stateCard({ kind: 'error', title: 'Something went wrong', text: state.errorMessage, button: `<button type="button" class="lr-btn lr-btn--primary" data-act="retry">Try again</button>` });
             return;
         }
@@ -329,7 +329,7 @@
             });
     }
 
-    document.addEventListener('lantern-hear', event => {
+    document.addEventListener('sunlit-hear', event => {
         const { key, state: s } = event.detail;
         if (!key || !key.startsWith('voice:')) return;
         const el = cardEls.get(key.slice(6));
@@ -372,7 +372,7 @@
         if (btn.dataset.act === 'retry') {
             btn.setAttribute('aria-busy', 'true');
             const result = await loadVoices({ quiet: true });
-            if (result === 'ready') announce('The lantern is lit again.');
+            if (result === 'ready') announce('Sunlit is running again.');
             else { const again = $('[data-act="retry"]', els.voicesState); if (again) again.focus(); }
         } else if (btn.dataset.act === 'clear') { clearFilters(); els.search.focus(); }
         else if (btn.dataset.act === 'add') openWizard(btn);
@@ -518,7 +518,7 @@
             if (state.selectedId === id) showSaved('ok');
         } catch (error) {
             Object.assign(pending, changes);
-            if (state.selectedId === id) showSaved('error', error.code === 'server_unreachable' ? 'Not saved. The lantern has gone out.' : 'Not saved. Try again.');
+            if (state.selectedId === id) showSaved('error', error.code === 'server_unreachable' ? 'Not saved. Sunlit isn’t running.' : 'Not saved. Try again.');
         }
     }
 
@@ -631,7 +631,7 @@
         if (before.selectedVoice === v.id) {
             const fb = fallbackVoice(v.id);
             changes.selectedVoice = fb ? fb.id : '';
-            if (fb) sub = `Lantern will use ${fb.name} for now.`;
+            if (fb) sub = `Sunlit will use ${fb.name} for now.`;
         }
         const sites = { ...(before.siteVoices || {}) };
         let siteHit = false;
@@ -753,7 +753,7 @@
         const row = (id, name, hint) => `<li class="tick"><label><input type="checkbox" class="box" data-voice="${esc(id)}" ${chosen.has(id) ? 'checked' : ''}><span>${esc(name)}</span>${hint ? `<span class="lr-hint">${esc(hint)}</span>` : ''}</label>
             ${voiceById(id) ? `<button type="button" class="lr-hear" data-act="tick-hear" data-voice="${esc(id)}" aria-pressed="false" aria-label="Hear ${esc(name)}" title="Hear ${esc(name)}">${icon('play')}</button>` : ''}</li>`;
         let list;
-        if (state.status === 'down') list = `<div class="lr-notice lr-notice--warn" role="status">${icon('warn')}<div><b>Your lantern has gone out</b>Light it again to see all your voices.</div></div>`;
+        if (state.status === 'down') list = `<div class="lr-notice lr-notice--warn" role="status">${icon('warn')}<div><b>Sunlit isn’t running</b>Try again to see all your voices.</div></div>`;
         else if (state.status !== 'ready') list = `<p class="lr-hint">Getting your voices…</p>`;
         else list = `<ul class="ticks" aria-labelledby="m-voices-l">${known.map(v => row(v.id, v.name, v.kind === 'starter' ? 'Starter' : 'Yours')).join('')}${missing.map(x => row(x.voice_id, x.name, 'Not on this computer')).join('')}</ul>`;
         els.panel.setAttribute('aria-label', `${m.name || 'New mix'} details`);
@@ -877,7 +877,7 @@
             await S.setSettings({ selectedSet: m.name, selectedVoice: '' });
             state.settings.selectedSet = m.name; state.settings.selectedVoice = '';
             renderMixGrid(); updateMixFoot(); refreshInUse();
-            toast({ text: `Lantern will now read with “${m.name}”.`, sub: 'It picks one of its voices each time.' });
+            toast({ text: `Sunlit will now read with “${m.name}”.`, sub: 'It picks one of its voices each time.' });
             $('[data-act="mix-use"]', els.panel)?.focus();
         } else if (act === 'mix-delete') {
             if (state.mixKey === 'new') { closePanel(); return; }
@@ -930,12 +930,12 @@
             }
         });
     }
-    $('#say-mixes').addEventListener('click', event => Hear.speak('A mix is a group of voices. Each time you press play, Lantern picks one of them.', { button: event.currentTarget, label: 'Hear what a mix is' }));
+    $('#say-mixes').addEventListener('click', event => Hear.speak('A mix is a group of voices. Each time you press play, Sunlit picks one of them.', { button: event.currentTarget, label: 'Hear what a mix is' }));
 
     // ------------------------------------------------------------------ wizard
     function openWizard(opener) {
-        if (!window.LanternWizard) return;
-        window.LanternWizard.open({
+        if (!window.SunlitWizard) return;
+        window.SunlitWizard.open({
             opener: opener || els.add,
             cloning: state.status === 'ready' ? state.cloning : true,
             toast,
@@ -975,7 +975,7 @@
             const btn = $('.panel-head [data-act="hear"]', els.panel) || (state.selectedId && $('[data-act="hear"]', cardEls.get(state.selectedId) || document.createElement('i')));
             if (btn) btn.click();
         }
-        if (event.key === 'Escape' && !event.lanternStoppedSound && els.panel.classList.contains('is-open') && !document.querySelector('dialog[open]')) closePanel();
+        if (event.key === 'Escape' && !event.sunlitStoppedSound && els.panel.classList.contains('is-open') && !document.querySelector('dialog[open]')) closePanel();
     });
     window.addEventListener('resize', () => { if (!narrow()) { els.panel.classList.remove('is-open'); document.body.classList.remove('sheet-open'); } });
 
@@ -989,7 +989,7 @@
 
     // ------------------------------------------------------------------ start
     (async function start() {
-        if (window.LanternLook) window.LanternLook.start().catch(() => {});
+        if (window.SunlitLook) window.SunlitLook.start().catch(() => {});
         await loadSettings();
         renderPanel();
         renderMixGrid();
@@ -999,5 +999,5 @@
         if (location.hash === '#add') readHash();
     })();
 
-    window.LanternLibrary = { reload: () => loadVoices({ quiet: true }), toast };
+    window.SunlitLibrary = { reload: () => loadVoices({ quiet: true }), toast };
 })();

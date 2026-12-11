@@ -1,6 +1,6 @@
-# Lantern Reader website
+# Sunlit website
 
-The public site for Lantern Reader. Plain HTML, CSS and JavaScript.
+The public site for Sunlit. Plain HTML, CSS and JavaScript.
 No build step, no server, no CDN, no analytics. Double-click `index.html` to open it.
 
 ## Files

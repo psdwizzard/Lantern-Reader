@@ -1,4 +1,4 @@
-// Lantern Reader voice helpers shared by the popup and Settings (and free for
+// Sunlit voice helpers shared by the popup and Settings (and free for
 // the Voice Library to use): badges in the spec's order, mixes, the per-site
 // matching rules (same as background.js findSiteVoice) and a one-sound-at-a-time
 // preview player. Needs ui/settings.js, ui/api.js and ui/hear.js first.
@@ -47,12 +47,12 @@
 
     // Mixes: shipped voiceSets.json + optional voiceSets.local.json + settings.userSets.
     // A user's mix wins over a shipped one with the same name; empty mixes are
-    // dropped (LanternSettings.mergeMixes, the same rule background.js uses).
+    // dropped (SunlitSettings.mergeMixes, the same rule background.js uses).
     async function loadMixes() {
         const shipped = await Promise.all(['voiceSets.json', 'voiceSets.local.json'].map(file =>
             fetch(chrome.runtime.getURL(file)).then(r => (r.ok ? r.json() : [])).catch(() => [])));
-        const { userSets } = await root.LanternSettings.getSettings(['userSets']);
-        return root.LanternSettings.mergeMixes(...shipped.map(list => (Array.isArray(list) ? list : [])), Array.isArray(userSets) ? userSets : []);
+        const { userSets } = await root.SunlitSettings.getSettings(['userSets']);
+        return root.SunlitSettings.mergeMixes(...shipped.map(list => (Array.isArray(list) ? list : [])), Array.isArray(userSets) ? userSets : []);
     }
 
     // Per-site rules (keep in step with background.js).
@@ -93,7 +93,7 @@
     // play(key, loader) where loader() -> Promise<Blob>; say(key, text) uses the
     // browser's voice. onChange(key|null, state) with state 'loading' | 'playing' | 'idle'.
     function createPlayer(onChange) {
-        const Hear = root.LanternHear;
+        const Hear = root.SunlitHear;
         Hear.onChange((key, state) => onChange(key, state));
         return {
             play: (key, loader) => Hear.play(key, loader),
@@ -105,10 +105,10 @@
 
     // Synthesize a short phrase with a voice (Tricky words "test", mix previews).
     function synthesize(text, voiceId, language) {
-        return root.LanternApi.synthesize(text, voiceId, language);
+        return root.SunlitApi.synthesize(text, voiceId, language);
     }
 
-    root.LanternVoices = {
+    root.SunlitVoices = {
         LANGUAGE_NAMES, voiceKey, findVoice, nameFromId, badges, renderBadges, loadMixes,
         siteKeyFromUrl, findSiteVoice, describeValue, createPlayer, synthesize
     };

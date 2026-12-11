@@ -1,10 +1,10 @@
-// Lantern Reader settings: one place for every user setting.
+// Sunlit settings: one place for every user setting.
 //
 // Settings live in chrome.storage.sync so they follow the user to every
 // computer signed in to the same Chrome profile (free, no servers of ours).
 // Sync has small quotas (8 KB per key, ~100 KB total), which is plenty for
 // settings, the dictionary, site voices and mixes. Voice audio never syncs;
-// it stays on each computer's Lantern server.
+// it stays on each computer's Sunlit server.
 //
 // Works in the service worker (importScripts) and in pages (<script>).
 (function (root) {
@@ -39,6 +39,7 @@
     // A value too big for chrome.storage.sync (8 KB per key, ~100 KB in all) is
     // kept on this computer in chrome.storage.local under OVERFLOW + key. Reads
     // prefer that copy; the next save that fits in sync removes it again.
+    // Storage keys keep the old 'lantern' prefix on purpose so settings survive the rename.
     const OVERFLOW = 'lanternOverflow.';
     const local = () => chrome.storage.local;
     const sync = () => chrome.storage.sync;
@@ -53,7 +54,7 @@
             await sync().set({ [key]: value });
             await local().remove(OVERFLOW + key).catch(() => {});
         } catch (error) {
-            console.warn(`[Lantern] "${key}" is too big to sync; keeping it on this computer.`, error);
+            console.warn(`[Sunlit] "${key}" is too big to sync; keeping it on this computer.`, error);
             await local().set({ [OVERFLOW + key]: value });
         }
     }
@@ -72,7 +73,7 @@
                 await saveOne(key, old[key]);
             } catch (error) {
                 allMoved = false;
-                console.warn(`[Lantern] Could not move the "${key}" setting:`, error);
+                console.warn(`[Sunlit] Could not move the "${key}" setting:`, error);
             }
         }
         if (allMoved) await local().set({ settingsMigrated: true });
@@ -80,7 +81,7 @@
 
     let migrating = null;
     function ready() {
-        if (!migrating) migrating = migrate().catch(error => console.warn('[Lantern] settings migration failed:', error));
+        if (!migrating) migrating = migrate().catch(error => console.warn('[Sunlit] settings migration failed:', error));
         return migrating;
     }
 
@@ -134,7 +135,7 @@
                 else if (area === 'local' && name.startsWith(OVERFLOW) && name.slice(OVERFLOW.length) in DEFAULTS) keys.push(name.slice(OVERFLOW.length));
             }
             if (!keys.length) return;
-            getSettings([...new Set(keys)]).then(callback).catch(error => console.warn('[Lantern] Could not read changed settings:', error));
+            getSettings([...new Set(keys)]).then(callback).catch(error => console.warn('[Sunlit] Could not read changed settings:', error));
         });
     }
 
@@ -152,5 +153,5 @@
             .map(set => ({ ...set, voices: set.voices.filter(v => v && v.voice_id) }));
     }
 
-    root.LanternSettings = { DEFAULTS, getSettings, setSettings, onSettingsChanged, mergeMixes };
+    root.SunlitSettings = { DEFAULTS, getSettings, setSettings, onSettingsChanged, mergeMixes };
 })(typeof self !== 'undefined' ? self : window);

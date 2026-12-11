@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lantern Reader: one-command launcher for the local TTS server (macOS + Linux).
+# Sunlit: one-command launcher for the local TTS server (macOS + Linux).
 # First run creates .venv and installs dependencies; later runs just start the server.
 #
 # Env overrides:
@@ -26,7 +26,7 @@ fi
 
 if [ ! -x .venv/bin/python ]; then
   if ! "$PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then
-    echo "$PYTHON is $("$PYTHON" -V 2>&1); Lantern Reader needs Python 3.10 or newer." >&2
+    echo "$PYTHON is $("$PYTHON" -V 2>&1); Sunlit needs Python 3.10 or newer." >&2
     echo "Install a newer Python, or point PYTHON at one: PYTHON=python3.12 ./run.sh" >&2
     exit 1
   fi
@@ -67,7 +67,7 @@ mkdir -p "$ROOT/server/voices"
 HOST=${HOST:-127.0.0.1}
 PORT=${PORT:-8020}
 echo "Voices: $VOICES_DIR"
-echo "Starting Lantern Reader server on http://$HOST:$PORT  (Ctrl+C to stop)"
+echo "Starting Sunlit server on http://$HOST:$PORT  (Ctrl+C to stop)"
 
 cd server
 status=0

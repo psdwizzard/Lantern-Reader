@@ -1,21 +1,21 @@
-// Lantern Reader "hear it" player: the ONE preview player for every extension
+// Sunlit "hear it" player: the ONE preview player for every extension
 // page (popup, Settings, Voice Library, voice wizard). One sound at a time on a
-// page, and starting a sound on one Lantern page stops a sound on any other.
+// page, and starting a sound on one Sunlit page stops a sound on any other.
 // Needs ui/settings.js and ui/api.js first.
 //
-//   LanternHear.toggle(button, { key, label, load })   // ▶ button: load() -> Promise<Blob>
-//   LanternHear.play(key, load)                         // same, by key (press again to stop)
-//   LanternHear.speak(text, { button, label })          // spoken help in the current voice
-//   LanternHear.say(key, text)                          // spoken help in the browser's voice
-//   LanternHear.playBlob(blob, { button, label, key })  // resolves when it ends or is stopped
-//   LanternHear.stop()                                   // Escape does this too
-//   LanternHear.onChange(fn)                             // fn(key, 'loading'|'playing'|'idle')
+//   SunlitHear.toggle(button, { key, label, load })   // ▶ button: load() -> Promise<Blob>
+//   SunlitHear.play(key, load)                         // same, by key (press again to stop)
+//   SunlitHear.speak(text, { button, label })          // spoken help in the current voice
+//   SunlitHear.say(key, text)                          // spoken help in the browser's voice
+//   SunlitHear.playBlob(blob, { button, label, key })  // resolves when it ends or is stopped
+//   SunlitHear.stop()                                   // Escape does this too
+//   SunlitHear.onChange(fn)                             // fn(key, 'loading'|'playing'|'idle')
 //
-// Audio is always played from a Blob (fetched with the X-Lantern header by
-// LanternApi), never from a server URL.
+// Audio is always played from a Blob (fetched with the X-Sunlit header by
+// SunlitApi), never from a server URL.
 //
-// Buttons get aria-pressed / aria-busy / aria-label ("Hear Mum" <-> "Stop Mum") and
-// their icon swaps between play and pause. document gets a "lantern-hear" event
+// Buttons get aria-pressed / aria-busy / aria-label ("Hear Mom" <-> "Stop Mom") and
+// their icon swaps between play and pause. document gets a "sunlit-hear" event
 // { key, state: "loading" | "playing" | "idle" } so cards can show a wave.
 (function (root) {
     let current = null;        // { token, key, button, audio, url, utterance, resolve }
@@ -25,15 +25,15 @@
 
     function emit(key, state) {
         if (!key) return;
-        document.dispatchEvent(new CustomEvent('lantern-hear', { detail: { key, state } }));
+        document.dispatchEvent(new CustomEvent('sunlit-hear', { detail: { key, state } }));
         listeners.forEach(fn => { try { fn(key, state); } catch (error) { console.error(error); } });
     }
 
-    // Other Lantern pages: when one starts a sound, the others stop theirs.
+    // Other Sunlit pages: when one starts a sound, the others stop theirs.
     const pageId = Math.random().toString(36).slice(2);
     let channel = null;
     try {
-        channel = new BroadcastChannel('lantern-hear');
+        channel = new BroadcastChannel('sunlit-hear');
         channel.onmessage = event => {
             if (event.data && event.data.type === 'started' && event.data.from !== pageId && current) stop();
         };
@@ -123,12 +123,12 @@
         }
     }
 
-    // The voice Lantern uses for spoken help: the main voice, the first voice of the
+    // The voice Sunlit uses for spoken help: the main voice, the first voice of the
     // chosen mix, or a starter.
     async function helpVoice() {
-        const s = await root.LanternSettings.getSettings(['selectedVoice', 'selectedSet', 'userSets']);
+        const s = await root.SunlitSettings.getSettings(['selectedVoice', 'selectedSet', 'userSets']);
         if (s.selectedVoice) return s.selectedVoice;
-        const mix = root.LanternSettings.mergeMixes(s.userSets || []).find(m => m.name.toLowerCase() === String(s.selectedSet || '').toLowerCase());
+        const mix = root.SunlitSettings.mergeMixes(s.userSets || []).find(m => m.name.toLowerCase() === String(s.selectedSet || '').toLowerCase());
         if (mix && mix.voices && mix.voices[0]) return mix.voices[0].voice_id;
         return 'starter-alba';
     }
@@ -137,7 +137,7 @@
         const voice = await helpVoice();
         const key = voice + '\u0000' + text;
         if (!speechCache.has(key)) {
-            const job = root.LanternApi.synthesize(text, voice, 'en');
+            const job = root.SunlitApi.synthesize(text, voice, 'en');
             speechCache.set(key, job);
             job.catch(() => speechCache.delete(key));
         }
@@ -187,7 +187,7 @@
             stop();
             event.stopPropagation();
             event.preventDefault();
-            event.lanternStoppedSound = true;
+            event.sunlitStoppedSound = true;
         }
     }, true);
 
@@ -208,7 +208,7 @@
         return () => listeners.delete(fn);
     }
 
-    root.LanternHear = {
+    root.SunlitHear = {
         toggle, play, say, speak, playBlob, prefetch, stop, onChange,
         isPlaying: () => !!current,
         playingKey: () => (current ? current.key : null)

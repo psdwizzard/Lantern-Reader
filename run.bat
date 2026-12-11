@@ -1,5 +1,5 @@
 @echo off
-rem Lantern Reader: one-command launcher for the local TTS server (Windows).
+rem Sunlit: one-command launcher for the local TTS server (Windows).
 rem First run creates .venv and installs dependencies; later runs just start the server.
 rem
 rem Env overrides:
@@ -55,7 +55,7 @@ if not exist "%ROOT%\server\voices" mkdir "%ROOT%\server\voices"
 if not defined HOST set "HOST=127.0.0.1"
 if not defined PORT set "PORT=8020"
 echo Voices: %VOICES_DIR%
-echo Starting Lantern Reader server on http://%HOST%:%PORT%  (Ctrl+C to stop)
+echo Starting Sunlit server on http://%HOST%:%PORT%  (Ctrl+C to stop)
 
 cd server
 "..\.venv\Scripts\python.exe" -m uvicorn app:app --host %HOST% --port %PORT% --log-level warning

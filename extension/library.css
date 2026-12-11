@@ -1,4 +1,4 @@
-/* Lantern Reader · Voice Library + Add-a-voice wizard.
+/* Sunlit · Voice Library + Add-a-voice wizard.
    Needs ui/tokens.css and ui/components.css first. Built from docs/design/mockups/library.html + wizard.html. */
 
 /* ---------- Look settings: reading font and text size ---------- */
@@ -29,7 +29,7 @@ main:focus { outline: none; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--lr-4); }
 .vcard { position: relative; display: grid; align-content: start; gap: var(--lr-3); padding: var(--lr-4); border-radius: var(--lr-radius-lg); background: var(--lr-surface); border: var(--lr-border-w) solid var(--lr-border); box-shadow: var(--lr-shadow-1); transition: transform var(--lr-base) var(--lr-ease), border-color var(--lr-base) var(--lr-ease), box-shadow var(--lr-base) var(--lr-ease), opacity var(--lr-base) var(--lr-ease); }
 .vcard:hover { border-color: var(--lr-border-strong); transform: translateY(-2px); box-shadow: var(--lr-shadow-2); }
-.vcard[aria-current="true"] { border-color: var(--lr-accent-text); box-shadow: var(--lr-glow); }
+.vcard[aria-current="true"] { border-color: var(--lr-accent-text); box-shadow: inset 0 0 0 1px var(--lr-accent-text); }
 .vcard-top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 64px; }
 .vcard-top .lr-iconbtn { margin: -6px -6px 0 0; position: relative; z-index: 1; }
 .vcard-top .lr-hear { position: relative; z-index: 1; }
@@ -38,7 +38,7 @@ main:focus { outline: none; }
 .vcard-name:focus-visible { outline: none; }
 .vcard:has(.vcard-name:focus-visible) { outline: 3px solid var(--lr-focus); outline-offset: 2px; }
 .vcard--add { place-items: center; align-content: center; justify-items: center; text-align: center; border-style: dashed; border-color: var(--lr-border-strong); background: transparent; color: var(--lr-text); cursor: pointer; min-height: 190px; font-size: var(--lr-text-lg); font-weight: var(--lr-weight-medium); font-family: inherit; width: 100%; box-shadow: none; }
-.vcard--add .plus { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lr-accent); color: var(--lr-on-accent); box-shadow: var(--lr-glow); margin-bottom: var(--lr-2); }
+.vcard--add .plus { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lr-accent); color: var(--lr-on-accent); box-shadow: inset 0 0 0 1.5px var(--lr-accent-edge); margin-bottom: var(--lr-2); }
 .vcard--add .lr-hint { font-weight: var(--lr-weight-regular); }
 .vcard--leaving { opacity: 0; transform: scale(0.96); pointer-events: none; }
 .in-use { display: inline-flex; align-items: center; gap: 4px; color: var(--lr-ok); font-size: var(--lr-text-sm); font-weight: var(--lr-weight-medium); }
@@ -58,15 +58,19 @@ main:focus { outline: none; }
 .panel { position: sticky; top: 88px; display: flex; flex-direction: column; max-height: calc(100vh - 112px); overflow: hidden; }
 .panel-head { display: flex; align-items: center; gap: var(--lr-4); padding: var(--lr-5); border-bottom: 1px solid var(--lr-border); }
 .panel-head h2 { font-size: var(--lr-text-2xl); overflow-wrap: anywhere; }
-.panel-body { display: grid; gap: var(--lr-5); padding: var(--lr-5); overflow-y: auto; flex: 1; align-content: start; }
-.panel-foot { display: grid; grid-template-columns: 1fr auto; gap: var(--lr-3); padding: var(--lr-4) var(--lr-5); border-top: 1px solid var(--lr-border); background: var(--lr-surface); }
+.panel-body { display: grid; gap: var(--lr-5); padding: var(--lr-5); overflow-y: auto; flex: 1; align-content: start; scroll-padding-block: var(--lr-5); }
+/* Room for focus rings and the selected outline at the top and sides of the scroll area (they were clipped). */
+.panel-body > * { margin-inline: 4px; }
+.panel-body > :first-child { margin-top: 4px; }
+.panel-head .lr-grow { display: grid; align-content: center; min-height: 64px; }
+.panel-foot { display: grid; grid-template-columns: minmax(max-content, 1fr) auto; gap: var(--lr-3); padding: var(--lr-4) var(--lr-5); border-top: 1px solid var(--lr-border); background: var(--lr-surface); }
 .panel-foot > .lr-hint, .panel-foot > .lr-notice { grid-column: 1 / -1; }
 .panel-foot--one { grid-template-columns: 1fr; }
 .panel .lr-chip, .panel .lr-seg > button { min-height: 44px; }
 .panel-empty { display: grid; justify-items: center; gap: var(--lr-3); padding: var(--lr-12) var(--lr-6); text-align: center; color: var(--lr-text-2); }
-.panel-empty svg { width: 56px; height: 84px; filter: grayscale(0.4); opacity: 0.75; }
-.saved { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; color: var(--lr-ok); font-size: var(--lr-text-sm); opacity: 0; transition: opacity var(--lr-base) var(--lr-ease); }
-.saved.is-on { opacity: 1; }
+.panel-empty svg { width: 72px; height: 72px; --lr-mark-sun: var(--lr-border-strong); --lr-mark-ink: var(--lr-text-3); }
+.saved { display: inline-flex; align-items: center; gap: 4px; height: 0; overflow: hidden; color: var(--lr-ok); font-size: var(--lr-text-sm); opacity: 0; transition: opacity var(--lr-base) var(--lr-ease); }
+.saved.is-on { opacity: 1; height: 22px; }
 .saved.is-error { color: var(--lr-danger); }
 .panel input:disabled, .panel textarea:disabled, .panel select:disabled { opacity: 1; background: transparent; border-style: dashed; color: var(--lr-text-2); cursor: default; }
 .panel .lr-seg[aria-disabled="true"] > button, .panel .lr-chips[aria-disabled="true"] > .lr-chip { cursor: default; }
@@ -94,7 +98,7 @@ main:focus { outline: none; }
 .state { margin-bottom: var(--lr-5); }
 .lr-empty h3 { color: var(--lr-text); font-size: var(--lr-text-xl); }
 .lr-empty p { max-width: 36ch; }
-.unlit-lantern { width: 64px; height: 96px; filter: grayscale(1) opacity(0.55); }
+.unlit-sunlit { width: 80px; height: 80px; --lr-mark-sun: var(--lr-border-strong); --lr-mark-ink: var(--lr-text-3); }
 
 /* ---------- Bottom sheet under 980 px ---------- */
 @media (max-width: 980px) {
@@ -136,7 +140,7 @@ dialog.wz::backdrop { background: var(--lr-scrim); }
 .source-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--lr-radius-lg); background: var(--lr-accent-wash); color: var(--lr-accent-text); margin-bottom: var(--lr-2); }
 .source b { font-size: var(--lr-text-xl); line-height: 1.2; }
 .source span { color: var(--lr-text-2); }
-.source[aria-checked="true"] { border-color: var(--lr-accent-text); background: var(--lr-accent-wash); box-shadow: var(--lr-glow); }
+.source[aria-checked="true"] { border-color: var(--lr-accent-text); background: var(--lr-accent-wash); box-shadow: inset 0 0 0 1px var(--lr-accent-text); }
 .source[aria-checked="true"]::after { content: "✓"; position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lr-accent); color: var(--lr-on-accent); font-weight: 700; }
 .source.is-drop { border-style: dashed; border-color: var(--lr-accent-text); }
 
@@ -206,9 +210,10 @@ dialog.wz::backdrop { background: var(--lr-scrim); }
 .setup-steps li { display: flex; align-items: center; gap: var(--lr-4); padding: var(--lr-4); border-radius: var(--lr-radius-md); background: var(--lr-surface-2); flex-wrap: wrap; }
 .setup-steps .lr-grow { flex: 1 1 180px; }
 .unlit { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--lr-surface-2); }
-.unlit svg { width: 44px; height: 66px; filter: grayscale(1) opacity(0.6); transition: filter var(--lr-slow) var(--lr-ease); }
-.unlit.is-lit svg { filter: none; }
-.unlit.is-lit { background: var(--lr-accent-wash); box-shadow: var(--lr-glow); }
+/* Not lit yet: a quiet grey sun. Lit: the real sun. Words beside it say which, never colour alone. */
+.unlit svg { width: 56px; height: 56px; --lr-mark-sun: var(--lr-border-strong); --lr-mark-ink: var(--lr-text-3); }
+.unlit.is-lit svg { --lr-mark-sun: var(--lr-accent); --lr-mark-ink: var(--lr-text); }
+.unlit.is-lit { background: var(--lr-surface-2); box-shadow: inset 0 0 0 1.5px var(--lr-accent-line); }
 
 @media (prefers-reduced-motion: reduce) {
   .wave i, .lr-bars i { animation: none !important; }
@@ -217,6 +222,6 @@ dialog.wz::backdrop { background: var(--lr-scrim); }
 
 /* ---------- Fixes found in build screenshots ---------- */
 .lr-empty .lr-btn .lr-i { width: 24px; height: 24px; color: inherit; }
-.panel-foot .lr-btn { white-space: normal; min-width: 0; text-align: center; line-height: 1.2; }
+.panel-foot .lr-btn { white-space: nowrap; min-width: 0; text-align: center; line-height: 1.2; }
 .meter-words b { color: var(--lr-text); }
 .meter-words b[data-word="Good"] { color: var(--lr-ok); }
